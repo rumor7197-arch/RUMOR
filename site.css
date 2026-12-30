@@ -71,22 +71,98 @@
   color: #f2d2ce;
 }
 .video-preview:hover img { opacity: .7; }
-.gallery { grid-auto-rows: clamp(135px, 23vw, 270px); }
-.gallery a:first-child { grid-column: auto; }
 .credits { margin-top: 0; }
 .footer-email, .footer-social a {
-  font-family: Impact, 'Arial Narrow', 'Liberation Sans Narrow', sans-serif;
-  font-weight: 700;
-  letter-spacing: .055em;
+  font-family: 'Permanent Marker', 'Segoe Print', 'Bradley Hand', cursive;
+  font-weight: 400;
   text-decoration: none;
 }
 .footer-email { font-size: clamp(1.25rem, 2.4vw, 1.8rem); overflow-wrap: anywhere; }
 .footer-social { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; }
-.footer-social a { font-size: 1.15rem; text-transform: uppercase; }
+.footer-social a { font-size: clamp(1rem, 1.45vw, 1.3rem); }
 @media (max-width: 700px) {
   .game-grid { grid-template-columns: 1fr; }
-  .gallery a:first-child { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .video-preview img { transition: none; }
+}
+
+@font-face {
+  font-family: 'Permanent Marker';
+  src: url('/assets/fonts/PermanentMarker-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.radio-section {
+  display: grid;
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+  gap: clamp(1.3rem, 4vw, 3.4rem);
+  align-items: center;
+}
+.music-cover img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.radio-section .player {
+  display: grid;
+  gap: .55rem;
+  background: #181515;
+  border: 1px solid var(--line);
+  padding: 1rem;
+}
+.player label { font: .82rem/1.4 Consolas, 'Courier New', monospace; text-transform: uppercase; }
+.player audio { display: block; width: 100%; }
+.transport { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .55rem; }
+.transport button { cursor: pointer; font-size: .85rem; }
+.player-status { margin: 0; }
+.player-status:empty { display: none; }
+
+.gallery {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas:
+    "a a a a a a b b b c c c"
+    "a a a a a a b b b c c c"
+    "d d d e e e e e e c c c"
+    "d d d e e e e e e f f f"
+    "g g g g g h h h h f f f"
+    "g g g g g h h h h i i i";
+  grid-auto-rows: clamp(74px, 10vw, 125px);
+  gap: clamp(4px, .7vw, 9px);
+}
+.gallery a { display: block; min-width: 0; overflow: hidden; background: #181515; }
+.gallery a:first-child { grid-column: 1 / 7; }
+.gallery-a { grid-area: a; }
+.gallery-b { grid-area: b; }
+.gallery-c { grid-area: c; }
+.gallery-d { grid-area: d; }
+.gallery-e { grid-area: e; }
+.gallery-f { grid-area: f; }
+.gallery-g { grid-area: g; }
+.gallery-h { grid-area: h; }
+.gallery-i { grid-area: i; }
+.gallery [data-color] img { filter: none; }
+.gallery a:focus-visible { outline-offset: -4px; }
+.gallery img { transition: transform .24s ease; }
+.gallery a:hover img { transform: scale(1.04); }
+
+@media (max-width: 700px) {
+  .radio-section { grid-template-columns: 1fr; }
+  .music-cover { max-width: 360px; }
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "a a"
+      "a a"
+      "b c"
+      "b c"
+      "d e"
+      "d f"
+      "g g"
+      "g g"
+      "h i";
+    grid-auto-rows: clamp(76px, 23vw, 155px);
+  }
+  .gallery a:first-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery img { transition: none; }
 }

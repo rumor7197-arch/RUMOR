@@ -43,14 +43,33 @@
           <h2 id="juego-titulo">Normalidad</h2>
           <a class="game-play" href="/videojuego">Jugar Normalidad <span aria-hidden="true">▶</span></a>
         </div>
-        <video class="game-preview" aria-label="Captura del videojuego Normalidad" controls muted loop playsinline preload="none" poster="/assets/game/vista-previa.webp" width="760" height="428">
+        <video class="game-preview" aria-label="Introducción y selección de Javier, Grillo, en el videojuego Normalidad" controls muted loop playsinline preload="none" poster="/assets/game/vista-previa.webp" width="760" height="428">
           <source src="/assets/game/vista-previa.mp4" type="video/mp4">
         </video>
       </div>
     </section>
 
-    <section class="section wrap" id="musica">
-      <p class="kicker accent">Catálogo publicado</p><h2>Radio Rumor</h2>
+    <section class="radio-section wrap section" id="musica" aria-labelledby="radio-titulo">
+      <div class="music-cover"><img src="/assets/img/normalidad.webp" alt="Portada de Normalidad, con una carpa de circo" loading="lazy"></div>
+      <div class="music-content">
+        <h2 id="radio-titulo">Radio Rumor</h2>
+        <p class="kicker accent">Normalidad</p>
+        <p class="section-copy">El circo de la avaricia y la violencia cotidiana se encuentran con noches de insomnio, recuerdos y ausencias. La carpa con forma de campana de Gauss acompaña esa mirada sobre lo que aceptamos como normal.</p>
+        <div class="player">
+          <label for="track">Canción</label>
+          <select id="track">
+            <option>01 · Avaricia</option><option>02 · Revolución</option><option>03 · Insomnio</option><option>04 · Quizás</option><option>05 · Karma</option><option>06 · Flagelo</option><option>07 · Hostil</option><option>08 · Corderos</option><option>09 · Normalidad</option><option>10 · 3 Febrero</option><option>11 · Llueve</option>
+          </select>
+          <audio id="radio" controls preload="none" src="/assets/music/01.mp3"></audio>
+          <div class="transport"><button type="button" id="prev">← Anterior</button><button type="button" id="next">Siguiente →</button></div>
+          <p class="player-status" id="radio-status" role="status"></p>
+        </div>
+        <div class="platforms"><a href="https://open.spotify.com/artist/51Nza3mJaeLuxkl18fPmy3">Spotify ↗</a><a href="https://music.youtube.com/search?q=Rumor%20Normalidad">YouTube Music ↗</a></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="discografia">
+      <p class="kicker accent">Catálogo publicado</p><h2>Discografía</h2>
       <p>Escucha la música publicada de RUMOR en las plataformas oficiales.</p>
       <div class="radio-grid">
         <a class="radio-cover" href="https://open.spotify.com/artist/51Nza3mJaeLuxkl18fPmy3" target="_blank" rel="noopener noreferrer">
@@ -58,7 +77,6 @@
           <span>Escuchar en Spotify ↗</span>
         </a>
         <div>
-          <h3>Discografía</h3>
           <dl class="releases">
             <dt>2025</dt>
             <dd>
@@ -155,9 +173,15 @@
     <section class="section wrap" id="galeria">
       <h2>Galería</h2>
       <div class="gallery">
-        <a href="/assets/img/banda-3.webp"><img src="/assets/img/banda-3.webp" alt="Rumor frente a un edificio, en blanco y negro" loading="lazy"></a>
-        <a href="/assets/img/banda-2.webp"><img src="/assets/img/banda-2.webp" alt="Retrato de Rumor en blanco y negro" loading="lazy"></a>
-        <a href="/assets/img/vivo-2.webp"><img src="/assets/img/vivo-2.webp" alt="Rumor en concierto con el público" loading="lazy"></a>
+        <a class="gallery-a" href="/assets/img/banda-3.webp"><img src="/assets/img/banda-3.webp" alt="Rumor frente a un edificio" loading="lazy"></a>
+        <a class="gallery-b" href="/assets/img/banda-2.webp"><img src="/assets/img/banda-2.webp" alt="Retrato vertical de Rumor" loading="lazy"></a>
+        <a class="gallery-c" href="/assets/img/galeria-atardecer.webp" data-color><img src="/assets/img/galeria-atardecer.webp" alt="Los integrantes recortados contra el cielo al atardecer" loading="lazy"></a>
+        <a class="gallery-d" href="/assets/img/galeria-escalera.webp"><img src="/assets/img/galeria-escalera.webp" alt="La banda en una escalera, en blanco y negro" loading="lazy"></a>
+        <a class="gallery-e" href="/assets/img/vivo-2.webp"><img src="/assets/img/vivo-2.webp" alt="Rumor en concierto con el público" loading="lazy"></a>
+        <a class="gallery-f" href="/assets/img/tvu.webp" data-color><img src="/assets/img/tvu.webp" alt="Rumor en el estudio de TVU" loading="lazy"></a>
+        <a class="gallery-g" href="/assets/img/galeria-mirador.webp"><img src="/assets/img/galeria-mirador.webp" alt="Los cuatro integrantes de Rumor en un mirador" loading="lazy"></a>
+        <a class="gallery-h" href="/assets/img/galeria-sesion.webp" data-color><img src="/assets/img/galeria-sesion.webp" alt="Rumor durante la sesión de fotos del álbum" loading="lazy"></a>
+        <a class="gallery-i" href="/assets/img/vivo.webp"><img src="/assets/img/vivo.webp" alt="Rumor tocando en vivo" loading="lazy"></a>
       </div>
       <dialog id="photo-dialog" aria-label="Foto ampliada">
         <form method="dialog"><button type="submit" aria-label="Cerrar foto">×</button></form>
@@ -202,9 +226,8 @@
       </div>
     </section>
 
-    <section class="section section-line" id="detras-del-ruido">
+    <section class="section section-line" aria-label="Créditos">
       <div class="wrap">
-        <h2>Detrás del ruido</h2>
         <div class="credits">
           <div><img src="/assets/img/alvaro.webp" alt="Álvaro Astorga" loading="lazy"><p>Arte gráfica</p></div>
           <div><img src="/assets/img/ruido-cochino.webp" alt="Ruido Cochino" loading="lazy"><p>Audiovisual / Fotografía</p></div>
