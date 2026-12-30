@@ -4,6 +4,7 @@ const large = document.querySelector('#photo-large');
 if (dialog && large && typeof dialog.showModal === 'function') {
     document.querySelectorAll('.gallery a').forEach(a => {
         a.addEventListener('click', e => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             large.src = a.href;
             large.alt = a.querySelector('img')?.alt || '';
@@ -41,4 +42,20 @@ if (demoToggle && demoTracks) {
         demoToggle.setAttribute('aria-expanded', String(!expanded));
         demoTracks.hidden = expanded;
     });
+}
+const gamePreview = document.querySelector('.game-preview');
+
+if (gamePreview && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let started = false;
+    const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !started) {
+            started = true;
+            gamePreview.play().catch(() => {});
+        } else if (!entry.isIntersecting && started) {
+            gamePreview.pause();
+            observer.disconnect();
+        }
+    }, { threshold: 0.35 });
+
+    observer.observe(gamePreview);
 }

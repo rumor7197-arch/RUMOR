@@ -22,25 +22,41 @@
     <nav aria-label="Principal">
       <a href="#musica">Música</a><a href="#normalidad">Normalidad</a><a href="#en-vivo">En vivo</a><a href="#galeria">Galería</a><a href="#merch">Merch</a><a href="#dossier">Dossier</a>
     </nav>
-    <a class="nav-game" href="/videojuego">Videojuego <span aria-hidden="true">↗</span></a>
+    <a class="nav-game" href="#juego">Videojuego <span aria-hidden="true">↗</span></a>
   </header>
 
   <main id="principal">
     <section class="hero" aria-labelledby="titulo">
-      <img class="hero-photo" src="/assets/img/banda.webp" alt="RUMOR junto a los Suzuki en blanco y negro" fetchpriority="high">
+      <img class="hero-photo" src="/assets/img/banda.webp" alt="RUMOR frente a un edificio, en blanco y negro" fetchpriority="high">
       <div class="hero-content wrap">
         <p class="kicker"><span class="dot"></span> Hardcore punk · Concepción, Chile</p>
         <h1 id="titulo"><img src="/assets/img/logo.webp" alt="RUMOR"></h1>
         <h2 class="hero-heading">Hardcore punk<br>Concepción, Chile</h2><p class="hero-sub">Rabia, oscuridad y melancolía.</p>
-        <div class="actions"><a class="button primary" href="#musica">Escuchar a Rumor <span aria-hidden="true">▶</span></a><a class="button" href="/videojuego">Jugar Normalidad <span aria-hidden="true">↗</span></a></div>
+        <div class="actions"><a class="button primary" href="#musica">Escuchar a Rumor <span aria-hidden="true">▶</span></a><a class="button" href="#juego">Videojuego Normalidad <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+
+    <section class="section game-feature" id="juego" aria-labelledby="juego-titulo">
+      <div class="wrap game-grid">
+        <div>
+          <p class="kicker accent">Videojuego</p>
+          <h2 id="juego-titulo">Normalidad</h2>
+          <a class="game-play" href="/videojuego">Jugar Normalidad <span aria-hidden="true">▶</span></a>
+        </div>
+        <video class="game-preview" aria-label="Captura del videojuego Normalidad" controls muted loop playsinline preload="none" poster="/assets/game/vista-previa.webp" width="760" height="428">
+          <source src="/assets/game/vista-previa.mp4" type="video/mp4">
+        </video>
       </div>
     </section>
 
     <section class="section wrap" id="musica">
-      <p class="kicker accent">01 / Catálogo publicado</p><h2>Radio Rumor</h2>
+      <p class="kicker accent">Catálogo publicado</p><h2>Radio Rumor</h2>
       <p>Escucha la música publicada de RUMOR en las plataformas oficiales.</p>
       <div class="radio-grid">
-        <iframe title="RUMOR en Spotify" src="https://open.spotify.com/embed/artist/51Nza3mJaeLuxkl18fPmy3" width="100%" height="352" allow="encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <a class="radio-cover" href="https://open.spotify.com/artist/51Nza3mJaeLuxkl18fPmy3" target="_blank" rel="noopener noreferrer">
+          <img src="/assets/img/marea-verde.webp" alt="Portada de Marea Verde" loading="lazy" width="700" height="700">
+          <span>Escuchar en Spotify ↗</span>
+        </a>
         <div>
           <h3>Discografía</h3>
           <dl class="releases">
@@ -96,7 +112,7 @@
           <p class="album-copy">11 canciones. El circo de la avaricia y la violencia cotidiana se encuentran con noches de insomnio, recuerdos y ausencias; videoclip del primer sencillo el 15 de enero de 2027.</p>
           <div class="album-actions">
             <a class="album-btn album-btn-solid" href="https://open.spotify.com/artist/51Nza3mJaeLuxkl18fPmy3" target="_blank" rel="noopener noreferrer">ESCUCHAR EN SPOTIFY</a>
-            <a class="album-btn album-btn-outline" href="#merch">CD Y VINILO</a>
+            <a class="album-btn album-btn-outline" href="mailto:rumor7197@gmail.com?subject=CD%20Normalidad">CD</a>
           </div>
         </div>
         <div class="album-credits-col">
@@ -105,7 +121,7 @@
           </div>
           <dl class="album-credits-list">
             <div><dt>PANCHO MEDINA</dt><dd>Producción musical</dd></div>
-            <div><dt>JAVIER PREDES</dt><dd>Voz principal, guitarra</dd></div>
+            <div><dt>JAVIER PAREDES</dt><dd>Voz principal, guitarra</dd></div>
             <div><dt>ERIK SANHUEZA</dt><dd>Guitarra, coros</dd></div>
             <div><dt>RAMÓN ARRUÉ</dt><dd>Bajo</dd></div>
             <div><dt>RICARDO VARGAS</dt><dd>Batería, coros</dd></div>
@@ -119,11 +135,17 @@
         <h2>En vivo</h2>
         <div class="live-grid">
           <article class="live-card">
-            <img src="/assets/img/tvu.webp" alt="Presentación de Rumor en el estudio de TVU" loading="lazy">
+            <a class="video-preview" href="https://www.youtube.com/watch?v=C6mF3lfwsb4&amp;t=1094s" aria-label="Ver Rumor en TVU en YouTube">
+              <img src="/assets/img/tvu.webp" alt="" loading="lazy">
+              <span aria-hidden="true">▶</span>
+            </a>
             <div><p class="kicker accent">REComendados / 31.10.2025</p><h3>Rumor en TVU</h3><a href="https://www.youtube.com/watch?v=C6mF3lfwsb4&amp;t=1094s">Ver entrevista y música en vivo ↗</a><a href="https://www.tvu.cl/programas/recomendados/2025/10/31/desde-el-hardcore-punk-rock-hasta-los-acentos-de-post-punk-y-rock-alternativo-conoce-a-rumor.html">Ver en TVU ↗</a></div>
           </article>
           <article class="live-card">
-            <img src="/assets/img/vivo.webp" alt="Rumor tocando en vivo" loading="lazy">
+            <a class="video-preview" href="https://youtube.com/playlist?list=PLzEqIsYNTmyb9lXKWw9LYBx693_xaaKPy" aria-label="Ver el registro en vivo en YouTube">
+              <img src="/assets/img/vivo.webp" alt="" loading="lazy">
+              <span aria-hidden="true">▶</span>
+            </a>
             <div><h3>Registro en vivo</h3><a href="https://youtube.com/playlist?list=PLzEqIsYNTmyb9lXKWw9LYBx693_xaaKPy">Ver registro en vivo ↗</a><a href="https://www.youtube.com/@los_rumor">Canal de Rumor ↗</a></div>
           </article>
         </div>
@@ -133,10 +155,9 @@
     <section class="section wrap" id="galeria">
       <h2>Galería</h2>
       <div class="gallery">
-        <a href="/assets/img/banda-2.webp"><img src="/assets/img/banda-2.webp" alt="Siluetas de RUMOR al atardecer" loading="lazy"></a>
+        <a href="/assets/img/banda-3.webp"><img src="/assets/img/banda-3.webp" alt="Rumor frente a un edificio, en blanco y negro" loading="lazy"></a>
+        <a href="/assets/img/banda-2.webp"><img src="/assets/img/banda-2.webp" alt="Retrato de Rumor en blanco y negro" loading="lazy"></a>
         <a href="/assets/img/vivo-2.webp"><img src="/assets/img/vivo-2.webp" alt="Rumor en concierto con el público" loading="lazy"></a>
-        <a href="/assets/img/sesion.webp"><img src="/assets/img/sesion.webp" alt="Los cuatro integrantes en la sesión del álbum" loading="lazy"></a>
-        <a href="/assets/img/sesion-2.webp"><img src="/assets/img/sesion-2.webp" alt="Rumor junto a un vehículo en la sesión del álbum" loading="lazy"></a>
       </div>
       <dialog id="photo-dialog" aria-label="Foto ampliada">
         <form method="dialog"><button type="submit" aria-label="Cerrar foto">×</button></form>
@@ -169,7 +190,7 @@
       <a class="button primary" href="/assets/rumor-dossier.pdf">Abrir dossier (PDF) ↗</a>
     </section>
 
-    <section class="section section-line" id="detras-del-ruido">
+    <section class="section section-line" id="integrantes">
       <div class="wrap">
         <h2>Integrantes</h2>
         <div class="members">
@@ -178,20 +199,25 @@
           <figure><img src="/assets/img/rey.webp" alt="Rey" loading="lazy"><figcaption>Rey<span>Bajo</span></figcaption></figure>
           <figure><img src="/assets/img/ricky.webp" alt="Ricky" loading="lazy"><figcaption>Ricky<span>Batería / coros</span></figcaption></figure>
         </div>
+      </div>
+    </section>
+
+    <section class="section section-line" id="detras-del-ruido">
+      <div class="wrap">
+        <h2>Detrás del ruido</h2>
         <div class="credits">
           <div><img src="/assets/img/alvaro.webp" alt="Álvaro Astorga" loading="lazy"><p>Arte gráfica</p></div>
           <div><img src="/assets/img/ruido-cochino.webp" alt="Ruido Cochino" loading="lazy"><p>Audiovisual / Fotografía</p></div>
           <div><img src="/assets/img/pancho.webp" alt="Pancho Medina" loading="lazy"><p>Producción musical</p></div>
         </div>
-        <p class="photo-credits">Fotografías / Karen Inosotroza Peso · Martín Ariel Sanhueza<br>Ricardo Ignacio Fuentealba · Ruido Cochino</p>
       </div>
     </section>
   </main>
   <footer class="footer">
     <div class="wrap footer-content">
       <a href="#inicio"><img src="/assets/img/logo.webp" alt="RUMOR, volver al inicio" width="114"></a>
-      <a href="mailto:rumor7197@gmail.com">rumor7197@gmail.com</a>
-      <div><a href="https://www.instagram.com/los.rumor/">Instagram</a><a href="https://www.facebook.com/profile.php?id=100085015284721">Facebook</a><a href="https://www.youtube.com/@los_rumor">YouTube</a></div>
+      <a class="footer-email" href="mailto:rumor7197@gmail.com">rumor7197@gmail.com</a>
+      <nav class="footer-social" aria-label="Redes sociales"><a href="https://www.instagram.com/los.rumor/">Instagram</a><a href="https://www.facebook.com/profile.php?id=100085015284721">Facebook</a><a href="https://www.youtube.com/@los_rumor">YouTube</a></nav>
     </div>
   </footer>
 </body>
