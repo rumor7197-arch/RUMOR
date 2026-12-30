@@ -1,4 +1,3 @@
-
 const dialog = document.querySelector('#photo-dialog');
 const large = document.querySelector('#photo-large');
 
@@ -32,3 +31,14 @@ document.querySelectorAll('.product-form').forEach(form => {
     select.addEventListener('change', update);
     update();
 });
+
+const demoToggle = document.querySelector('.demo-toggle');
+const demoTracks = document.querySelector('#demo-tracks');
+
+if (demoToggle && demoTracks) {
+    demoToggle.addEventListener('click', () => {
+        const expanded = demoToggle.getAttribute('aria-expanded') === 'true';
+        demoToggle.setAttribute('aria-expanded', String(!expanded));
+        demoTracks.hidden = expanded;
+    });
+}
