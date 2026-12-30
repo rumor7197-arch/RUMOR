@@ -42,8 +42,8 @@
           <h2 id="titulo-videojuego">Videojuego</h2>
           <a class="button primary" href="/videojuego">Jugar Normalidad <span aria-hidden="true">↗</span></a>
         </div>
-        <video aria-label="Vista previa de Normalidad: selección de Javier y escenas del videojuego en acción" controls playsinline preload="none" poster="/assets/game/vista-previa.webp" width="760" height="428">
-          <source src="/assets/game/vista-previa-juego.mp4" type="video/mp4">
+        <video aria-label="Vista previa de Normalidad: selección de Javier y escenas del videojuego en acción" controls muted loop playsinline preload="none" poster="/assets/game/vista-previa.webp" width="760" height="428">
+          <source src="/assets/game/vista-previa-juego.mp4?v=9s" type="video/mp4">
         </video>
       </div>
     </section>
@@ -56,6 +56,11 @@
         <div>
           <h3>Discografía</h3>
           <dl class="releases">
+            <dt>2027</dt>
+            <dd>
+              <a class="track-link" href="#normalidad">Normalidad ↗</a>
+              <small>Álbum · 11 temas</small>
+            </dd>
             <dt>2025</dt>
             <dd>
               <a class="track-link" href="https://open.spotify.com/intl-es/track/3UX4Hsp5fYgfQCBQULvAml?si=618ca9dac81f408e" target="_blank" rel="noopener noreferrer">Tus pies ↗</a>
@@ -108,7 +113,7 @@
           <p class="album-copy">11 canciones. El circo de la avaricia y la violencia cotidiana se encuentran con noches de insomnio, recuerdos y ausencias; videoclip del primer sencillo el 15 de enero de 2027.</p>
           <div class="album-actions">
             <a class="album-btn album-btn-solid" href="https://open.spotify.com/artist/51Nza3mJaeLuxkl18fPmy3" target="_blank" rel="noopener noreferrer">ESCUCHAR EN SPOTIFY</a>
-            <a class="album-btn album-btn-outline" href="#merch">CD Y VINILO</a>
+            <a class="album-btn album-btn-outline" href="mailto:rumor7197@gmail.com?subject=CD%20Normalidad">CD</a>
           </div>
         </div>
         <div class="album-credits-col">
@@ -145,14 +150,24 @@
     <section class="section wrap" id="galeria">
       <h2>Galería</h2>
       <div class="gallery">
-        <a href="/assets/img/banda-2.webp"><img src="/assets/img/banda-2.webp" alt="Siluetas de RUMOR al atardecer" loading="lazy"></a>
-        <a href="/assets/img/vivo-2.webp"><img src="/assets/img/vivo-2.webp" alt="Rumor en concierto con el público" loading="lazy"></a>
-        <a href="/assets/img/sesion.webp"><img src="/assets/img/sesion.webp" alt="Los cuatro integrantes en la sesión del álbum" loading="lazy"></a>
-        <a href="/assets/img/sesion-2.webp"><img src="/assets/img/sesion-2.webp" alt="Rumor junto a un vehículo en la sesión del álbum" loading="lazy"></a>
+        <a class="gallery-a" href="/assets/img/banda-3.webp"><img src="/assets/img/banda-3.webp" alt="Rumor frente a un edificio" loading="lazy"></a>
+        <a class="gallery-b" href="/assets/img/banda-2.webp"><img src="/assets/img/banda-2.webp" alt="Retrato vertical de Rumor en blanco y negro" loading="lazy"></a>
+        <a class="gallery-c" href="/assets/img/galeria-atardecer.webp" data-color><img src="/assets/img/galeria-atardecer.webp" alt="Siluetas de la banda contra el cielo al atardecer" loading="lazy"></a>
+        <a class="gallery-d" href="/assets/img/galeria-escalera.webp"><img src="/assets/img/galeria-escalera.webp" alt="La banda en la escalera" loading="lazy"></a>
+        <a class="gallery-e" href="/assets/img/vivo-2.webp"><img src="/assets/img/vivo-2.webp" alt="Rumor en concierto" loading="lazy"></a>
+        <a class="gallery-f" href="/assets/img/tvu.webp" data-color><img src="/assets/img/tvu.webp" alt="Rumor en el estudio de TVU" loading="lazy"></a>
+        <a class="gallery-g" href="/assets/img/galeria-mirador.webp"><img src="/assets/img/galeria-mirador.webp" alt="Los cuatro integrantes de Rumor en un mirador" loading="lazy"></a>
+        <a class="gallery-h" href="/assets/img/galeria-sesion.webp" data-color><img src="/assets/img/galeria-sesion.webp" alt="Rumor en la sesión de fotos del álbum" loading="lazy"></a>
+        <a class="gallery-i" href="/assets/img/vivo.webp"><img src="/assets/img/vivo.webp" alt="Registro en vivo de Rumor" loading="lazy"></a>
       </div>
-      <dialog id="photo-dialog" aria-label="Foto ampliada">
-        <form method="dialog"><button type="submit" aria-label="Cerrar foto">×</button></form>
+      <dialog id="photo-dialog" aria-label="Galería de Rumor">
+        <form method="dialog"><button type="submit" aria-label="Cerrar galería">×</button></form>
         <img id="photo-large" alt="">
+        <div class="photo-controls">
+          <button type="button" id="photo-prev" aria-label="Foto anterior">←</button>
+          <span id="photo-position" aria-live="polite"></span>
+          <button type="button" id="photo-next" aria-label="Foto siguiente">→</button>
+        </div>
       </dialog>
     </section>
 
@@ -169,16 +184,24 @@
             <div class="product-form" data-model="Marea Verde"><h3>Marea Verde</h3><label for="talla-2">Talla</label><select id="talla-2"><option>S</option><option>M</option><option>L</option><option>XL</option></select><a class="button" href="mailto:rumor7197@gmail.com?subject=Consulta%20polera%20Marea%20Verde">Consultar ↗</a></div>
           </article>
           <article class="product">
-            <img src="/assets/img/polera-3.webp" alt="Polera negra con el logo Rumor y una gráfica rectangular" loading="lazy">
-            <div class="product-form" data-model="Rumor"><h3>Rumor</h3><label for="talla-3">Talla</label><select id="talla-3"><option>S</option><option>M</option><option>L</option><option>XL</option></select><a class="button" href="mailto:rumor7197@gmail.com?subject=Consulta%20polera%20Rumor">Consultar ↗</a></div>
+            <img src="/assets/img/polera-3.webp" alt="Polera negra OBEY con el logo de Rumor" loading="lazy">
+            <div class="product-form" data-model="OBEY"><h3>OBEY</h3><label for="talla-3">Talla</label><select id="talla-3"><option>S</option><option>M</option><option>L</option><option>XL</option></select><a class="button" href="mailto:rumor7197@gmail.com?subject=Consulta%20polera%20OBEY">Consultar ↗</a></div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section wrap dossier" id="dossier">
-      <div><h2>Dossier</h2><p class="section-copy">Rumor es una banda de la ciudad de concepción, el proyecto comenzó a consolidarse el año 2022, con un grupo de viejos amigos con las mismas ideas rebeldes de siempre, ahogados por la pandemia decidieron desenterrar sus ideas y aplicarlas en el ambiente actual que trasciende en nuestro territorio. Mira pero no toques, toca pero no pruebes, prueba pero no tragues… así son las leyes de la humanidad actualmente… y siempre serán así. Todos preocupados de aguantar y no de vivir.</p></div>
-      <a class="button primary" href="/assets/rumor-dossier.pdf">Abrir dossier (PDF) ↗</a>
+    <section class="section wrap dossier" id="dossier" aria-labelledby="dossier-titulo">
+      <div>
+        <h2 id="dossier-titulo">Dossier</h2>
+        <div class="dossier-actions">
+          <a class="button primary" href="/assets/rumor-dossier.pdf" target="_blank" rel="noopener">Ver dossier ↗</a>
+          <a class="button" href="/assets/rumor-dossier.pdf" download="RUMOR-Dossier.pdf">Descargar PDF ↓</a>
+        </div>
+      </div>
+      <a class="dossier-preview" href="/assets/rumor-dossier.pdf" target="_blank" rel="noopener" aria-label="Ver el dossier de Rumor en PDF">
+        <img src="/assets/img/dossier-portada.webp" alt="Portada del dossier de Rumor" loading="lazy" width="758" height="980">
+      </a>
     </section>
 
     <section class="section section-line" id="detras-del-ruido">
