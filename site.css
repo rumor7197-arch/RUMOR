@@ -136,17 +136,37 @@
 }
 
 .top .nav-game {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: .42rem;
-  padding: .28rem .65rem;
-  border: 1px solid #c37a75;
-  border-radius: 3px;
-  color: #fff4f0;
-  background: #733936;
+  gap: .46rem;
+  padding: .36rem .78rem;
+  color: #111;
+  font-weight: 700;
 }
-.top .nav-game:hover { background: #884944; }
-.nav-game img { flex: none; }
+.nav-game::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff;
+  clip-path: polygon(
+    3% 8%, 12% 3%, 25% 7%, 40% 1%, 56% 5%, 71% 2%, 85% 6%, 96% 0%,
+    99% 15%, 97% 31%, 100% 47%, 98% 65%, 100% 84%, 96% 96%,
+    86% 93%, 72% 99%, 57% 95%, 40% 100%, 27% 93%, 14% 97%, 2% 91%,
+    0% 73%, 2% 56%, 0% 40%, 2% 24%
+  );
+}
+.top .nav-game:hover::before { background: #e9e8e0; }
+.nav-game img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  background: #111;
+  transform: rotate(-7deg);
+}
 .footer-email:hover, .footer-links a:hover { color: #d98b85; }
 .album-producer {
   margin: 1.35rem 0 0;

@@ -5,7 +5,7 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 1.25rem;
+  gap: 1.1rem;
   padding: 1.25rem;
   background: #000;
   color: #fff;
@@ -18,6 +18,19 @@
 
 .game-loading img {
   display: block;
-  width: clamp(100px, 36vmin, 180px);
   height: auto;
+}
+.game-loading-brand { width: clamp(145px, 48vmin, 230px); }
+.game-loading-skull { width: clamp(100px, 36vmin, 180px); }
+
+.game-loading-dots {
+  display: inline-block;
+  animation: game-loading-dots 1.2s steps(3, end) infinite;
+}
+@keyframes game-loading-dots {
+  from { clip-path: inset(0 100% 0 0); }
+  75%, to { clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-loading-dots { animation: none; }
 }
