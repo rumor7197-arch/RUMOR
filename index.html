@@ -40,7 +40,10 @@
       <div class="wrap game-preview-grid">
         <div>
           <h2 id="titulo-videojuego">Videojuego</h2>
-          <a class="button primary" href="/videojuego">Jugar Normalidad <span aria-hidden="true">↗</span></a>
+          <a class="button primary game-cta" href="/videojuego">
+            <img src="/assets/game/calavera-mando.png" alt="" width="54" height="54">
+            <span>Jugar Normalidad <span aria-hidden="true">↗</span></span>
+          </a>
         </div>
         <video aria-label="Vista previa de Normalidad: selección de Javier y escenas del videojuego en acción" controls muted loop playsinline preload="none" poster="/assets/game/vista-previa.webp" width="760" height="428">
           <source src="/assets/game/vista-previa-juego.mp4?v=9s" type="video/mp4">
@@ -110,10 +113,11 @@
         <div class="album-feature-main">
           <p class="album-kicker">ÁLBUM · FEBRERO DE 2027</p>
           <h2 class="album-title" id="normalidad-titulo">NORMALIDAD</h2>
-          <p class="album-copy">11 canciones. El circo de la avaricia y la violencia cotidiana se encuentran con noches de insomnio, recuerdos y ausencias; videoclip del primer sencillo el 15 de enero de 2027.</p>
+          <p class="album-copy">11 canciones. El circo de la avaricia y la violencia cotidiana se encuentran con noches de insomnio, recuerdos y ausencias.</p>
           <div class="album-actions">
             <a class="album-btn album-btn-solid" href="https://open.spotify.com/artist/51Nza3mJaeLuxkl18fPmy3" target="_blank" rel="noopener noreferrer">ESCUCHAR EN SPOTIFY</a>
             <a class="album-btn album-btn-outline" href="mailto:rumor7197@gmail.com?subject=CD%20Normalidad">CD</a>
+            <a class="album-btn album-btn-outline" href="#videoclip">Ver adelanto ↗</a>
           </div>
         </div>
         <div class="album-credits-col">
@@ -128,6 +132,20 @@
             <div><dt>RICARDO VARGAS</dt><dd>Batería, coros</dd></div>
           </dl>
         </div>
+      </div>
+    </section>
+
+    <section class="section videoclip" id="videoclip" aria-labelledby="videoclip-titulo">
+      <div class="wrap videoclip-grid">
+        <div>
+          <p class="kicker accent">Videoclip</p>
+          <h2 id="videoclip-titulo">Normalidad</h2>
+          <p class="videoclip-fecha">Estreno · <time datetime="2027-01-15">15 de enero de 2027</time></p>
+          <p>Videoclip realizado por <strong>Ruido Cochino</strong>.</p>
+        </div>
+        <video aria-label="Adelanto del videoclip Normalidad" controls playsinline preload="none" poster="/assets/img/normalidad-adelanto.webp" width="1280" height="720">
+          <source src="/assets/normalidad-adelanto.mp4" type="video/mp4">
+        </video>
       </div>
     </section>
 
