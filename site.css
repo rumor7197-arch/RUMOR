@@ -136,7 +136,6 @@ dialog{background:var(--bg);border:1px solid var(--line);max-width:95vw;max-heig
   align-items: center;
   gap: clamp(1.25rem, 5vw, 3.25rem);
 }
-.videoclip-fecha { color: #e4a19a; }
 .videoclip-grid video {
   display: block;
   width: 100%;
@@ -212,6 +211,7 @@ dialog{background:var(--bg);border:1px solid var(--line);max-width:95vw;max-heig
   letter-spacing: .01em;
 }
 .videoclip-fecha {
+  color: #fff;
   font-size: .95rem;
   margin: .35rem 0 .45rem;
 }
