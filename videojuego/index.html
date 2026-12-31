@@ -585,7 +585,7 @@ const PLAYERS = {
   erik:   { sheet: 'erik', name: 'ERIK', role: 'GUITARRA', h: 238, speed: 1.06, power: 1.0, reach: 1.0,
             idle: 0, walk: [1, 2, 3, 4], crouch: 5, jumpUp: 7, air: 8, punch: 10, kick: 11, high: 12, low: 13, airKick: 11,
             grab: 14, grabClip: 0.56, throw: 15, throwClip: 0.5, drink: [16], chainIdle: 17, chain: [18] },
-  grillo: { sheet: 'grillo', name: 'GRILLO', role: 'VOZ / GUITARRA', h: 240, speed: 1.12, power: 1.0, reach: 1.0, meterBoost: 1.5, fastCombo: true,
+  grillo: { sheet: 'grillo', name: 'JAVIER', role: 'VOZ / GUITARRA', h: 240, speed: 1.12, power: 1.0, reach: 1.0, meterBoost: 1.5, fastCombo: true,
             idle: 3, walk: [0, 1, 2, 3, 4], crouch: 5, jumpUp: 7, air: 8, punch: 9, kick: 10, high: 11, low: 12, airKick: 10,
             grab: 13, grabClip: 0.56, throw: 14, throwClip: 0.5, drink: [15], chainIdle: 16, chain: [17] },
   rey:    { sheet: 'rey', name: 'REY', role: 'BAJO', h: 242, speed: 0.95, power: 1.15, reach: 1.08,
@@ -595,7 +595,7 @@ const PLAYERS = {
             idle: 0, walk: [1, 2, 3, 4], crouch: 5, jumpUp: 8, air: 8, punch: 10, kick: 11, high: 12, low: 13, airKick: 11,
             grab: 14, grabClip: 0.52, throw: 10, throwClip: 1, drink: [15, 16], chainIdle: 17, chain: [18, 19] },
 };
-const PLAYER_ORDER = ['erik', 'grillo', 'rey', 'ricky'];
+const PLAYER_ORDER = ['grillo', 'erik', 'rey', 'ricky'];
 
 // ---------------------------------------------------------------------
 // ENEMIGOS. atks: w = cuadro de aviso, h = cuadro del golpe, kind = tipo de ataque
@@ -1755,7 +1755,10 @@ function updateItems(dt) {
 // ---------------------------------------------------------------------
 function startSpecial() {
   P.meter = 0; P.state = 'special'; P.atk = null; P.inv = 99;
-  G.special = { t: 0, beat: -1, b0: Music.beatIndex(), cx: G.cam + W / 2, pulse: 0 };
+  G.special = {
+    t: 0, beat: -1, b0: Music.beatIndex(), cx: G.cam + W / 2, pulse: 0,
+    helpers: PLAYER_ORDER.filter(id => id !== P.id), striker: -1, hitAt: -1,
+  };
   G.specialsUsed = (G.specialsUsed || 0) + 1;
   G.flash = 0.6; Sfx.crash(); Sfx.boom(P.x);
   FX.text(P.x, P.y - 320, '¡RUMOR!', '#fff', 64);
@@ -1771,6 +1774,8 @@ function updateSpecial(dt) {
     s.beat = bi;
     s.pulse = 1;
     if (bi % 2 === 0) {
+      s.striker = (s.striker + 1) % s.helpers.length;
+      s.hitAt = s.t;
       G.shake = Math.max(G.shake, 9); Sfx.kick({ verb: 0.3 });
       FX.spr(FXF.ring[0], s.cx, 650, 1.2, 0.5, { rot: 0, sy: 0.3, grow: 2.2 });
       for (const e of E) if (e.hittable() && e.state !== 'enter') hitEnemy(e, { dmg: e.d.boss ? 16 : 11, kb: 120, special: true, heavy: true }, sign(e.x - s.cx) || 1);
@@ -1905,7 +1910,7 @@ function update(dt) {
   if (tap(['KeyM'])) { Sfx.muted = !Sfx.muted; if (G.vid) G.vid.muted = Sfx.muted; }
   switch (G.state) {
     case 'title':
-      if (G.st > 0.4 && confirm()) { setState('select'); Sfx.ui(); }
+      if (G.st > 0.4 && confirm()) { G.sel = 0; setState('select'); Sfx.ui(); }
       break;
     case 'select':
       if (tap(K.left)) { G.sel = (G.sel + 3) % 4; Sfx.ui(); }
@@ -2384,22 +2389,95 @@ function drawHUD() {
   if (Music.toast > 0) text(Music.on ? '♪ MÚSICA SÍ' : '♪ MÚSICA NO', W / 2, H - 90, 24, '#fff');
   if (Music.latToast > 0) text(`RETRASO DEL RITMO: ${Math.round(Music.lat * 1000)} ms  (O para cambiar)`, W / 2, H - 120, 24, '#fff', 'center', 5);
 }
+// Instrumentos en el mismo estilo de tinta que los sprites. El origen es la mano.
+const SPECIAL_GUITAR = new Path2D('M -16 -7 C -26 -7 -27 -19 -22 -29 Q -34 -29 -39 -17 C -66 -21 -77 -5 -68 11 C -58 28 -39 22 -32 14 Q -25 9 -22 16 Q -21 7 -16 6 Z');
+const SPECIAL_BASS = new Path2D('M -16 -7 C -29 -9 -31 -15 -24 -24 Q -36 -28 -45 -15 C -67 -21 -78 -4 -69 13 C -60 27 -43 24 -34 15 Q -29 6 -16 7 Z');
+
+function drawSpecialInstrument(id, x, y, scale, face, strike) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(face * scale, scale);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#141212'; ctx.lineWidth = 3;
+  if (id === 'erik' || id === 'rey') {
+    const bass = id === 'rey', neck = bass ? 69 : 53;
+    ctx.rotate(-0.48 + strike * 0.73);
+    ctx.fillStyle = bass ? '#d2cbbb' : '#983d38';
+    ctx.fill(bass ? SPECIAL_BASS : SPECIAL_GUITAR);
+    ctx.stroke(bass ? SPECIAL_BASS : SPECIAL_GUITAR);
+    ctx.fillStyle = '#292626'; ctx.fillRect(-23, -5, neck + 23, 10); ctx.strokeRect(-23, -5, neck + 23, 10);
+    ctx.beginPath(); ctx.moveTo(neck - 1, -5); ctx.lineTo(neck + 14, -11); ctx.lineTo(neck + 17, 6);
+    ctx.lineTo(neck - 1, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#171414'; ctx.fillRect(-40, -9, 8, 18); ctx.fillRect(-52, -8, 6, 16);
+    ctx.strokeStyle = '#e6ded2'; ctx.lineWidth = 0.8;
+    for (const offset of [-2, 0, 2]) { ctx.beginPath(); ctx.moveTo(-51, offset); ctx.lineTo(neck + 8, offset); ctx.stroke(); }
+    if (!bass) { ctx.fillStyle = '#eadfce'; ctx.fillRect(-33, 10, 3, 3); ctx.fillRect(-42, 12, 3, 3); }
+  } else if (id === 'grillo') {
+    ctx.rotate(-0.95 + strike * 0.7);
+    ctx.fillStyle = '#242222'; ctx.fillRect(-12, -5, 39, 10); ctx.strokeRect(-12, -5, 39, 10);
+    ctx.fillStyle = '#d6d1c7'; ctx.beginPath(); ctx.ellipse(31, 0, 12, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#7c7670'; ctx.lineWidth = 1;
+    for (const offset of [-4, 0, 4]) { ctx.beginPath(); ctx.moveTo(25, offset); ctx.lineTo(37, offset); ctx.stroke(); }
+  } else {
+    ctx.rotate(-1.05 + strike * 1.45);
+    ctx.beginPath(); ctx.moveTo(-17, 8); ctx.lineTo(42, 22); ctx.moveTo(-19, 0); ctx.lineTo(62, 0);
+    ctx.lineWidth = 7; ctx.stroke();
+    ctx.strokeStyle = '#e2c7a7'; ctx.lineWidth = 3.5; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSpecialBand(s) {
+  const center = W / 2, floor = 636 - raise();
+  s.helpers.forEach((id, i) => {
+    const d = PLAYERS[id], face = i === 0 ? -1 : 1;
+    const enter = clamp((s.t - i * 0.07) / 0.34, 0, 1);
+    if (!enter) return;
+    const strike = i === s.striker ? clamp(1 - (s.t - s.hitAt) / 0.28, 0, 1) : 0;
+    const attack = strike > 0.28;
+    const f = attack ? d.punch : enter < 1 ? d.walk[Math.floor(enter * 3)] : d.idle;
+    const scale = 200 / frameH(d.sheet, d.idle);
+    const x = center + [-316, 112, 318][i] + face * (95 * (1 - enter) ** 2 + 24 * strike);
+    const y = floor - Math.sin(enter * Math.PI) * 14 - strike * 5;
+    ctx.save(); ctx.globalAlpha = enter;
+    shadow(x, floor, 42, 0.38);
+    drawF(d.sheet, f, x, y, scale, face < 0, { rim: true });
+    const frame = sheetFrame(d.sheet, f);
+    const hand = (attack ? FRAMES[d.sheet].fists : FRAMES[d.sheet].hands)?.[f];
+    const hx = x + face * (hand ? hand[0] - frame[4] : 22) * scale;
+    const hy = y + (hand ? hand[1] - frame[5] : -112) * scale;
+    drawSpecialInstrument(id, hx, hy, scale, face, strike);
+    if (strike > 0.58) drawC('objetos', FXF.burst, hx + face * 62, hy - 13, 0.32 + (1 - strike) * 0.36, face * 0.3, strike * 0.8);
+    ctx.restore();
+  });
+
+  const d = P.d, x = center - 103, f = s.pulse > 0.65 ? d.punch : d.idle;
+  ctx.save(); ctx.globalAlpha = clamp(s.t * 5, 0, 1);
+  shadow(x, floor + 9, 49, 0.6);
+  ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(x, floor + 9, 56, 12, 0, 0, Math.PI * 2); ctx.stroke();
+  drawF(d.sheet, f, x, floor + 9, 219 / frameH(d.sheet, d.idle), P.face < 0, { rim: true });
+  ctx.restore();
+}
+
 function drawSpecial() {
-  const k = Math.min(1, G.special.t * 3);
+  const s = G.special, k = Math.min(1, s.t * 3), touch = Boolean(raise());
   ctx.save(); ctx.fillStyle = `rgba(0,0,0,${0.5 * k})`; ctx.fillRect(-VX, 0, W + VX * 2, H); ctx.restore();   // oscurece el fondo durante el especial
   Fire.draw('ui', 0, false);
-  const logo = IMG.logo_rumor, w = 530;
+  const logo = IMG.logo_rumor, w = touch ? 270 + s.pulse * 12 : 450 + s.pulse * 18;
   if (logo) {
     const h = logo.height * w / logo.width;
     ctx.save(); ctx.globalAlpha = k;
     ctx.shadowColor = '#000'; ctx.shadowBlur = 18;
-    ctx.drawImage(logo, W / 2 - w / 2, 445 - h / 2, w, h);
+    ctx.drawImage(logo, W / 2 - w / 2, (touch ? 302 : 320) - h / 2, w, h);
     ctx.restore();
   }
+  drawSpecialBand(s);
+  const bannerY = touch ? 214 : 157, bannerH = touch ? 48 : 84;
   ctx.save(); ctx.globalAlpha = k;
-  ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(-VX, 196, W + VX * 2, 84);
-  ctx.fillStyle = '#fff'; ctx.fillRect(-VX, 196, W + VX * 2, 4); ctx.fillRect(-VX, 276, W + VX * 2, 4);
-  text('¡RUMOR EN VIVO!', W / 2, 240, 60, '#fff', 'center', 10, POW_FONT);
+  ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(-VX, bannerY, W + VX * 2, bannerH);
+  ctx.fillStyle = '#fff'; ctx.fillRect(-VX, bannerY, W + VX * 2, 4); ctx.fillRect(-VX, bannerY + bannerH - 4, W + VX * 2, 4);
+  text('¡RUMOR EN VIVO!', W / 2, bannerY + bannerH / 2 + 2, touch ? 38 : 60, '#fff', 'center', touch ? 6 : 10, POW_FONT);
   ctx.restore();
 }
 // --- presentación del poder de un jefe ---
@@ -2456,7 +2534,7 @@ function renderPlay() {
   drawHazards(ox, false);
   // actores ordenados por profundidad
   const actors = E.map(e => ({ y: e.y, d: () => drawEnemy(e, ox) }));
-  if (!G.special) actors.push({ y: P.y + 0.5, d: () => drawPlayer(ox) });   // durante el especial el músico ya está en la banda
+  if (!G.special) actors.push({ y: P.y + 0.5, d: () => drawPlayer(ox) });   // durante el especial aparece con los otros músicos
   for (const p of PR) actors.push({ y: p.y + 1, d: () => drawProj(p, ox) });
   actors.sort((a, b) => a.y - b.y).forEach(a => a.d());
   drawHazards(ox, true);
@@ -2503,7 +2581,7 @@ const SEL_X = [310, 535, 760, 985];
 function drawSelect() {
   G.cam = 200; drawBackground();
   ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(-VX, 0, W + VX * 2, H);
-  text(G.continuing ? `CONTINUAR · ETAPA ${G.stage + 1}` : 'ELIGE A TU MÚSICO', W / 2, 72, 54, '#fff', 'center', 8, POW_FONT);
+  text(G.continuing ? `CONTINUAR · ETAPA ${G.stage + 1}` : 'ESCOGE A TU PERSONAJE', W / 2, 72, 54, '#fff', 'center', 8, POW_FONT);
   // atributos del músico elegido, en cuadritos (7 por atributo)
   const sd = PLAYERS[PLAYER_ORDER[G.sel]];
   [['FUERZA', sd.power], ['VELOCIDAD', sd.speed], ['ALCANCE', sd.reach]].forEach(([n, v], j) => {
