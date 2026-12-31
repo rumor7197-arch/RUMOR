@@ -74,6 +74,7 @@ dialog{background:var(--bg);border:1px solid var(--line);max-width:95vw;max-heig
   filter: grayscale(1);
   transition: transform .24s ease, filter .24s ease;
 }
+.gallery .gallery-i img { object-position: center 82%; }
 .gallery [data-color] img { filter: none; }
 .gallery a:hover img, .gallery a:focus-visible img {
   transform: scale(1.05);
