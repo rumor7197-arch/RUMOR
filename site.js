@@ -56,7 +56,7 @@ document.querySelectorAll('.product-form').forEach(form => {
     const link = form.querySelector('a');
 
     const update = () => {
-        link.href = 'mailto:rumor7197@gmail.com?subject=' +
+        link.href = 'mailto:contacto@losrumor.cl?subject=' +
             encodeURIComponent(
                 'Consulta polera ' + form.dataset.model +
                 ' / talla ' + select.value
