@@ -119,10 +119,7 @@
   align-items: center;
   gap: clamp(1.25rem, 5vw, 3.25rem);
 }
-.videoclip-fecha {
-  font-weight: 700;
-  color: #e4a19a;
-}
+.videoclip-fecha { color: #e4a19a; }
 .videoclip-grid video {
   display: block;
   width: 100%;
@@ -174,9 +171,17 @@
   border-left: 2px solid #a34b47;
   line-height: 1.32;
 }
+.album-producer strong,
+.game-credit,
+.videoclip-fecha,
+.videoclip-credit {
+  font-family: Impact, 'Arial Narrow', 'Liberation Sans Narrow', sans-serif;
+  font-weight: 900;
+}
 .album-producer strong {
   display: block;
-  font: 900 1.2rem/1.15 Impact, 'Arial Narrow', 'Liberation Sans Narrow', sans-serif;
+  font-size: 1.2rem;
+  line-height: 1.15;
   text-transform: uppercase;
 }
 .album-producer span { color: #4a5257; font-size: .87rem; }
@@ -228,5 +233,6 @@
 .game-credit {
   margin: .7rem 0 0;
   color: var(--muted);
-  font: 12px/1.6 monospace;
+  font-size: .75rem;
+  line-height: 1.6;
 }
