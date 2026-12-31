@@ -11,6 +11,7 @@
 <link rel="manifest" href="/assets/game/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/game/icon-192.png">
 <link rel="stylesheet" href="/assets/game/carga.css">
+<script src="/assets/estadisticas.js" defer></script>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center;
@@ -1843,14 +1844,26 @@ function banner(title, sub, dur = 2) { G.banner = { title, sub, t: 0, dur }; }
 // ---------------------------------------------------------------------
 // ESTADOS
 // ---------------------------------------------------------------------
+const visitedStages = new Set();
+
 function setState(s) {
   G.state = s; G.st = 0; G.paused = false;
   if (s === 'title' || s === 'select') G.fireShown = 1;
-  if (s === 'gameover') { Sfx.scream(P.x, 140); }
+  if (s === 'play' && !visitedStages.has(G.stage)) {
+    visitedStages.add(G.stage);
+    window.rumorGameStats?.('game_stage', { stage: G.stage + 1 });
+  }
+  if (s === 'gameover') {
+    window.rumorGameStats?.('game_over');
+    Sfx.scream(P.x, 140);
+  }
+  if (s === 'ending') window.rumorGameStats?.('game_win');
 }
 function newGame() {
   P = newPlayer(PLAYER_ORDER[G.sel]);
   G.score = 0; G.continues = 3;
+  visitedStages.clear();
+  window.rumorGameStats?.('game_start', { character: P.id });
   playIntro();
 }
 function playIntro() {
