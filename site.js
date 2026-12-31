@@ -7,19 +7,31 @@ const photoPosition = document.querySelector('#photo-position');
 if (galleryPhotos.length && dialog && large && photoPosition && typeof dialog.showModal === 'function') {
     let currentIndex = 0;
 
-    function showPhoto(index) {
-        currentIndex = (index + galleryPhotos.length) % galleryPhotos.length;
-        const photo = galleryPhotos[currentIndex];
+    function loadPhoto(photo) {
         large.src = photo.href;
         large.alt = photo.querySelector('img').alt;
+    }
+
+    function showPhoto(index) {
+        currentIndex = (index + galleryPhotos.length) % galleryPhotos.length;
+        loadPhoto(galleryPhotos[currentIndex]);
         photoPosition.textContent = (currentIndex + 1) + ' / ' + galleryPhotos.length;
     }
 
-    galleryPhotos.forEach((photo, index) => {
+    const productPhotos = document.querySelectorAll('.product-photo');
+
+    [...galleryPhotos, ...productPhotos].forEach(photo => {
         photo.addEventListener('click', e => {
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
-            showPhoto(index);
+            const isProduct = photo.classList.contains('product-photo');
+            dialog.classList.toggle('photo-dialog-product', isProduct);
+            dialog.setAttribute('aria-label', isProduct ? 'Foto de la polera' : 'Galería de Rumor');
+            if (isProduct) {
+                loadPhoto(photo);
+            } else {
+                showPhoto(galleryPhotos.indexOf(photo));
+            }
             dialog.showModal();
         });
     });
@@ -28,6 +40,7 @@ if (galleryPhotos.length && dialog && large && photoPosition && typeof dialog.sh
     document.querySelector('#photo-next').addEventListener('click', () => showPhoto(currentIndex + 1));
 
     dialog.addEventListener('keydown', e => {
+        if (dialog.classList.contains('photo-dialog-product')) return;
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         e.preventDefault();
         showPhoto(currentIndex + (e.key === 'ArrowRight' ? 1 : -1));

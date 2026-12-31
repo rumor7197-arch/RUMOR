@@ -209,3 +209,24 @@
   text-align: center;
   line-height: 1.3;
 }
+
+.product-photo {
+  display: block;
+  cursor: zoom-in;
+}
+#photo-dialog.photo-dialog-product {
+  width: min(94vw, 390px);
+}
+#photo-dialog.photo-dialog-product img {
+  width: auto;
+  height: auto;
+  max-height: min(68dvh, 460px);
+  margin-inline: auto;
+}
+.photo-dialog-product .photo-controls { display: none; }
+
+.game-credit {
+  margin: .7rem 0 0;
+  color: var(--muted);
+  font: 12px/1.6 monospace;
+}
