@@ -10,6 +10,7 @@
 <title>Normalidad — Rumor</title>
 <link rel="manifest" href="/assets/game/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/game/icon-192.png">
+<link rel="stylesheet" href="/assets/game/carga.css">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center;
@@ -104,6 +105,10 @@
 <link rel="canonical" href="https://losrumor.cl/videojuego">
 </head>
 <body>
+<div id="game-loading" class="game-loading" role="status">
+  <img src="/assets/game/calavera-mando.png" alt="" width="180" height="180">
+  <span>Cargando</span>
+</div>
 <canvas id="game" width="1280" height="720"></canvas>
 <script>
 window.ASSETS = {
@@ -2745,6 +2750,7 @@ cv.addEventListener('pointerdown', e => {
 // BUCLE Y CARGA
 // ---------------------------------------------------------------------
 const VIDEOS_EL = {};
+const gameLoadingScreen = document.querySelector('#game-loading');
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -2759,7 +2765,11 @@ function loop(now) {
 async function boot() {
   fitScreen();
   requestAnimationFrame(loop);
-  if (!window.ASSETS || !window.FRAMES) { G.loadMsg = 'Falta assets.js — ejecuta build-assets.ps1'; return; }
+  if (!window.ASSETS || !window.FRAMES) {
+    G.loadMsg = 'Faltan archivos para cargar el juego.';
+    gameLoadingScreen.hidden = true;
+    return;
+  }
   await Promise.all(Object.keys(ASSETS).map(n => new Promise((res, rej) => {
     const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => rej(n); im.src = ASSETS[n];
   })));
@@ -2776,8 +2786,13 @@ async function boot() {
   Flag.init();
   setState('title');
   window.__G = G;
+  requestAnimationFrame(() => { gameLoadingScreen.hidden = true; });
 }
-boot().catch(err => { G.loadMsg = 'Error cargando: ' + err; console.error(err); });
+boot().catch(err => {
+  G.loadMsg = 'Error cargando: ' + err;
+  gameLoadingScreen.hidden = true;
+  console.error(err);
+});
 
 </script>
 <script>

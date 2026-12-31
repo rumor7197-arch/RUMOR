@@ -83,3 +83,19 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
     if (gamePreview) animationObserver.observe(gamePreview);
     if (gallery) animationObserver.observe(gallery);
 }
+
+const gameLoadingScreen = document.querySelector('#game-loading');
+
+if (gameLoadingScreen) {
+    document.querySelectorAll('a[href="/videojuego"]').forEach(link => {
+        link.addEventListener('click', e => {
+            if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            if (!gameLoadingScreen.hidden) return;
+            gameLoadingScreen.hidden = false;
+            requestAnimationFrame(() => requestAnimationFrame(() => location.assign(link.href)));
+        });
+    });
+
+    window.addEventListener('pageshow', () => { gameLoadingScreen.hidden = true; });
+}

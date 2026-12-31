@@ -13,6 +13,7 @@
   <link rel="canonical" href="https://losrumor.cl/">
   <link rel="icon" href="/assets/game/icon-192.png">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/assets/game/carga.css">
   <script src="/site.js" defer></script>
 </head>
 <body>
@@ -36,7 +37,7 @@
         <p class="kicker"><span class="dot"></span> Hardcore punk · Concepción, Chile</p>
         <h1 id="titulo"><img src="/assets/img/logo.webp" alt="RUMOR"></h1>
         <h2 class="hero-heading">Hardcore punk<br>Concepción, Chile</h2><p class="hero-sub">Rabia, oscuridad y melancolía.</p>
-        <div class="actions"><a class="button primary" href="#musica">Escuchar a Rumor <span aria-hidden="true">▶</span></a><a class="button" href="/videojuego">Jugar Normalidad <span aria-hidden="true">↗</span></a></div>
+        <div class="actions"><a class="button primary" href="#musica">Escuchar a Rumor <span aria-hidden="true">▶</span></a><a class="button" href="/videojuego">JUGAR</a></div>
       </div>
     </section>
 
@@ -105,14 +106,18 @@
           <p class="album-copy">11 canciones. El circo de la avaricia y la violencia cotidiana se encuentran con noches de insomnio, recuerdos y ausencias.</p>
           <div class="album-actions">
             <a class="album-btn album-btn-solid" href="https://open.spotify.com/artist/51Nza3mJaeLuxkl18fPmy3" target="_blank" rel="noopener noreferrer">ESCUCHAR EN SPOTIFY</a>
-            <a class="album-btn album-btn-outline" href="mailto:rumor7197@gmail.com?subject=CD%20Normalidad">CD</a>
+            <a class="album-btn album-btn-outline" href="#reservar-normalidad">Reservar CD</a>
             <a class="album-btn album-btn-outline" href="#videoclip">Ver adelanto ↗</a>
           </div>
           <p class="album-producer"><strong>Pancho Medina</strong><span>Producción musical</span></p>
         </div>
         <div class="album-credits-col">
-          <div class="album-cover-inline">
-            <img src="/assets/img/normalidad.webp" alt="Portada de Normalidad" loading="lazy">
+          <div class="album-reservation" id="reservar-normalidad">
+            <img src="/assets/img/normalidad.webp" alt="Portada final de Normalidad" loading="lazy" width="900" height="900">
+            <div>
+              <p class="album-kicker">Normalidad en CD</p>
+              <a class="album-btn album-btn-solid" href="mailto:rumor7197@gmail.com?subject=Reserva%20de%20Normalidad%20en%20CD&amp;body=Hola%2C%20quiero%20reservar%20una%20copia%20de%20Normalidad%20en%20CD.%0A%0ANombre%3A%20%0ACantidad%3A%20">Reservar una copia ↗</a>
+            </div>
           </div>
           <dl class="album-credits-list">
             <div><dt>JAVIER PREDES</dt><dd>Voz principal, guitarra</dd></div>
@@ -144,7 +149,7 @@
           <h2 id="titulo-videojuego">Videojuego</h2>
           <a class="button primary game-cta" href="/videojuego">
             <img src="/assets/game/calavera-mando.png" alt="" width="54" height="54">
-            <span>Jugar Normalidad <span aria-hidden="true">↗</span></span>
+            <span>JUGAR</span>
           </a>
         </div>
         <video aria-label="Vista previa de Normalidad: selección de Javier y escenas del videojuego en acción" controls muted loop playsinline preload="none" poster="/assets/game/vista-previa.webp" width="760" height="428">
@@ -250,5 +255,9 @@
       <div class="footer-links"><a href="https://www.instagram.com/los.rumor/">Instagram</a><a href="https://www.facebook.com/profile.php?id=100085015284721">Facebook</a><a href="https://www.youtube.com/@los_rumor">YouTube</a></div>
     </div>
   </footer>
+  <div id="game-loading" class="game-loading" role="status" hidden>
+    <img src="/assets/game/calavera-mando.png" alt="" width="180" height="180">
+    <span>Cargando</span>
+  </div>
 </body>
 </html>

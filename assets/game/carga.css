@@ -1,0 +1,23 @@
+.game-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: #000;
+  color: #fff;
+  text-align: center;
+  font: 700 clamp(.85rem, 2.5vw, 1.1rem)/1.4 Consolas, 'Courier New', monospace;
+  letter-spacing: .16em;
+}
+
+.game-loading[hidden] { display: none; }
+
+.game-loading img {
+  display: block;
+  width: clamp(100px, 36vmin, 180px);
+  height: auto;
+}
