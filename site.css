@@ -75,10 +75,11 @@ dialog{background:var(--bg);border:1px solid var(--line);max-width:95vw;max-heig
   transition: transform .24s ease, filter .24s ease;
 }
 .gallery .gallery-i img { object-position: center 82%; }
-.gallery [data-color] img { filter: none; }
-.gallery a:hover img, .gallery a:focus-visible img {
-  transform: scale(1.05);
-  filter: none;
+@media (hover: hover) {
+  .gallery a:hover img, .gallery a:focus-visible img {
+    transform: scale(1.05);
+    filter: none;
+  }
 }
 .gallery-animate a { animation: gallery-enter .45s both ease-out; }
 .gallery-animate a:nth-child(3n+2) { animation-delay: .08s; }
