@@ -2543,7 +2543,7 @@ function drawSpecialLimb(id, shoulder, elbow, hand, scale) {
   drawSpecialGrip(id, ...hand, scale, angle);
 }
 
-const SPECIAL_MOTION_RATE = 0.875;
+const SPECIAL_MOTION_RATE = 0.7;
 
 function specialStroke(s, shift = 0) {
   const beat = Math.max(0, s.beat) + (s.t - s.voiceAt) / BEAT;
