@@ -1755,31 +1755,28 @@ function updateItems(dt) {
 // ---------------------------------------------------------------------
 function startSpecial() {
   P.meter = 0; P.state = 'special'; P.atk = null; P.inv = 99;
-  G.special = {
-    t: 0, beat: -1, b0: Music.beatIndex(), cx: G.cam + W / 2, pulse: 0,
-    helpers: PLAYER_ORDER.filter(id => id !== P.id), striker: -1, hitAt: -1,
-  };
+  G.special = { t: 0, beat: -1, b0: Music.beatIndex(), cx: G.cam + W / 2, pulse: 1, hitAt: 0 };
   G.specialsUsed = (G.specialsUsed || 0) + 1;
-  G.flash = 0.6; Sfx.crash(); Sfx.boom(P.x);
-  FX.text(P.x, P.y - 320, '¡RUMOR!', '#fff', 64);
+  G.flash = 0.15; G.shake = Math.max(G.shake, 11);
+  Sfx.crash(); Sfx.boom(P.x);
   buzz(120, 1);
 }
 const SPECIAL_BEATS = 8;
 function updateSpecial(dt) {
   const s = G.special; s.t += dt;
   s.pulse = Math.max(0, s.pulse - dt * 4);
+  G.shake = Math.max(0, G.shake - dt * 40);
   // pulsos reales de la canción (con su primer pulso), así el bombo cae en el tiempo
   const bi = clamp(Music.beatIndex() - s.b0, 0, 99);
   if (bi !== s.beat && s.t > 0.4) {
     s.beat = bi;
     s.pulse = 1;
     if (bi % 2 === 0) {
-      s.striker = (s.striker + 1) % s.helpers.length;
       s.hitAt = s.t;
-      G.shake = Math.max(G.shake, 9); Sfx.kick({ verb: 0.3 });
+      G.shake = Math.max(G.shake, 12); Sfx.kick({ verb: 0.3 });
       FX.spr(FXF.ring[0], s.cx, 650, 1.2, 0.5, { rot: 0, sy: 0.3, grow: 2.2 });
       for (const e of E) if (e.hittable() && e.state !== 'enter') hitEnemy(e, { dmg: e.d.boss ? 16 : 11, kb: 120, special: true, heavy: true }, sign(e.x - s.cx) || 1);
-    }
+    } else Sfx.snare({ verb: 0.22 });
   }
   // se puede cortar antes (desde el segundo especial de la etapa) apretando de nuevo
   const skip = G.specialsUsed > 1 && s.t > 1.2 && (tap(K.special) || tap(K.punch) || tap(K.jump));
@@ -2389,95 +2386,171 @@ function drawHUD() {
   if (Music.toast > 0) text(Music.on ? '♪ MÚSICA SÍ' : '♪ MÚSICA NO', W / 2, H - 90, 24, '#fff');
   if (Music.latToast > 0) text(`RETRASO DEL RITMO: ${Math.round(Music.lat * 1000)} ms  (O para cambiar)`, W / 2, H - 120, 24, '#fff', 'center', 5);
 }
-// Instrumentos en el mismo estilo de tinta que los sprites. El origen es la mano.
-const SPECIAL_GUITAR = new Path2D('M -16 -7 C -26 -7 -27 -19 -22 -29 Q -34 -29 -39 -17 C -66 -21 -77 -5 -68 11 C -58 28 -39 22 -32 14 Q -25 9 -22 16 Q -21 7 -16 6 Z');
-const SPECIAL_BASS = new Path2D('M -16 -7 C -29 -9 -31 -15 -24 -24 Q -36 -28 -45 -15 C -67 -21 -78 -4 -69 13 C -60 27 -43 24 -34 15 Q -29 6 -16 7 Z');
+// El especial usa los mismos sprites jugables y accesorios dibujados en el lienzo.
+const SPECIAL_STRINGS = {
+  grillo: { body: new Path2D('M-15-6 L-31-10 -24-30 -43-17 Q-63-23-72-5 Q-81 11-63 22 Q-46 29-33 13 L-23 17 -25 6 -15 6 Z'), neck: 66, fill: '#343434', head: 'M65-5 L86-9 80 5 65 6 Z' },
+  erik: { body: new Path2D('M-15-6 Q-28-8-22-28 Q-37-26-41-13 Q-70-21-73 0 Q-75 20-55 21 Q-38 22-31 11 L-24 18 -23 7 -15 6 Z'), neck: 62, fill: '#aaa', head: 'M61-5 L76-8 78 8 61 6 Z' },
+  rey: { body: new Path2D('M-16-7 Q-31-10-25-26 Q-40-28-47-15 Q-74-21-76 0 Q-75 25-53 24 Q-37 24-30 9 L-16 7 Z'), neck: 79, fill: '#e2e2e2', head: 'M78-5 Q95-13 98-6 L94 5 78 6 Z' },
+};
+for (const strings of Object.values(SPECIAL_STRINGS)) strings.head = new Path2D(strings.head);
 
-function drawSpecialInstrument(id, x, y, scale, face, strike) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(face * scale, scale);
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  ctx.strokeStyle = '#141212'; ctx.lineWidth = 3;
-  if (id === 'erik' || id === 'rey') {
-    const bass = id === 'rey', neck = bass ? 69 : 53;
-    ctx.rotate(-0.48 + strike * 0.73);
-    ctx.fillStyle = bass ? '#d2cbbb' : '#983d38';
-    ctx.fill(bass ? SPECIAL_BASS : SPECIAL_GUITAR);
-    ctx.stroke(bass ? SPECIAL_BASS : SPECIAL_GUITAR);
-    ctx.fillStyle = '#292626'; ctx.fillRect(-23, -5, neck + 23, 10); ctx.strokeRect(-23, -5, neck + 23, 10);
-    ctx.beginPath(); ctx.moveTo(neck - 1, -5); ctx.lineTo(neck + 14, -11); ctx.lineTo(neck + 17, 6);
-    ctx.lineTo(neck - 1, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#171414'; ctx.fillRect(-40, -9, 8, 18); ctx.fillRect(-52, -8, 6, 16);
-    ctx.strokeStyle = '#e6ded2'; ctx.lineWidth = 0.8;
-    for (const offset of [-2, 0, 2]) { ctx.beginPath(); ctx.moveTo(-51, offset); ctx.lineTo(neck + 8, offset); ctx.stroke(); }
-    if (!bass) { ctx.fillStyle = '#eadfce'; ctx.fillRect(-33, 10, 3, 3); ctx.fillRect(-42, 12, 3, 3); }
-  } else if (id === 'grillo') {
-    ctx.rotate(-0.95 + strike * 0.7);
-    ctx.fillStyle = '#242222'; ctx.fillRect(-12, -5, 39, 10); ctx.strokeRect(-12, -5, 39, 10);
-    ctx.fillStyle = '#d6d1c7'; ctx.beginPath(); ctx.ellipse(31, 0, 12, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#7c7670'; ctx.lineWidth = 1;
-    for (const offset of [-4, 0, 4]) { ctx.beginPath(); ctx.moveTo(25, offset); ctx.lineTo(37, offset); ctx.stroke(); }
-  } else {
-    ctx.rotate(-1.05 + strike * 1.45);
-    ctx.beginPath(); ctx.moveTo(-17, 8); ctx.lineTo(42, 22); ctx.moveTo(-19, 0); ctx.lineTo(62, 0);
-    ctx.lineWidth = 7; ctx.stroke();
-    ctx.strokeStyle = '#e2c7a7'; ctx.lineWidth = 3.5; ctx.stroke();
+function drawSpecialStrings(id, x, y, scale, face, strum) {
+  const { body, neck, fill, head } = SPECIAL_STRINGS[id];
+  ctx.save(); ctx.translate(x, y); ctx.scale(face * scale, scale); ctx.rotate(-0.5 + strum * 0.14);
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#0c0c0c'; ctx.lineWidth = 4; ctx.fillStyle = fill;
+  ctx.fill(body); ctx.stroke(body);
+  ctx.strokeStyle = '#bfbfbf'; ctx.lineWidth = 1; ctx.stroke(body);
+  ctx.fillStyle = '#151515'; ctx.fillRect(-21, -5, neck + 21, 10); ctx.fill(head);
+  ctx.strokeStyle = '#bfbfbf'; ctx.strokeRect(-21, -5, neck + 21, 10); ctx.stroke(head);
+  ctx.fillStyle = '#111'; ctx.fillRect(-40, -8, 8, 16); ctx.fillRect(-52, -7, 6, 14);
+  ctx.strokeStyle = '#e5e5e5'; ctx.lineWidth = 0.7;
+  for (const offset of [-2.4, -0.8, 0.8, 2.4]) {
+    ctx.beginPath(); ctx.moveTo(-54, offset); ctx.lineTo(neck + 8, offset); ctx.stroke();
+  }
+  if (strum > 0.55) {
+    ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 1.8; ctx.beginPath();
+    ctx.moveTo(-54, -18); ctx.quadraticCurveTo(-34, -13, -33, 12);
+    ctx.moveTo(-46, -18); ctx.quadraticCurveTo(-27, -11, -26, 8); ctx.stroke();
   }
   ctx.restore();
 }
 
-function drawSpecialBand(s) {
-  const center = W / 2, floor = 636 - raise();
-  s.helpers.forEach((id, i) => {
-    const d = PLAYERS[id], face = i === 0 ? -1 : 1;
-    const enter = clamp((s.t - i * 0.07) / 0.34, 0, 1);
-    if (!enter) return;
-    const strike = i === s.striker ? clamp(1 - (s.t - s.hitAt) / 0.28, 0, 1) : 0;
-    const attack = strike > 0.28;
-    const f = attack ? d.punch : enter < 1 ? d.walk[Math.floor(enter * 3)] : d.idle;
-    const scale = 200 / frameH(d.sheet, d.idle);
-    const x = center + [-316, 112, 318][i] + face * (95 * (1 - enter) ** 2 + 24 * strike);
-    const y = floor - Math.sin(enter * Math.PI) * 14 - strike * 5;
-    ctx.save(); ctx.globalAlpha = enter;
-    shadow(x, floor, 42, 0.38);
-    drawF(d.sheet, f, x, y, scale, face < 0, { rim: true });
-    const frame = sheetFrame(d.sheet, f);
-    const hand = (attack ? FRAMES[d.sheet].fists : FRAMES[d.sheet].hands)?.[f];
-    const hx = x + face * (hand ? hand[0] - frame[4] : 22) * scale;
-    const hy = y + (hand ? hand[1] - frame[5] : -112) * scale;
-    drawSpecialInstrument(id, hx, hy, scale, face, strike);
-    if (strike > 0.58) drawC('objetos', FXF.burst, hx + face * 62, hy - 13, 0.32 + (1 - strike) * 0.36, face * 0.3, strike * 0.8);
-    ctx.restore();
-  });
+function drawSpecialGuitarist(id, x, floor, height, face, s, offset) {
+  const d = PLAYERS[id], swing = Math.sin(s.t * 28 + offset);
+  const f = swing > 0.42 ? d.walk[0] : d.idle;
+  const [, , , , ax, ay] = sheetFrame(d.sheet, f);
+  const hand = FRAMES[d.sheet].hands[f];
+  const scale = height / frameH(d.sheet, d.idle);
+  shadow(x, floor, 48, 0.52);
+  ctx.save(); ctx.translate(x, floor - Math.max(0, swing) * 7);
+  ctx.rotate(face * (-0.09 + swing * 0.10 + s.pulse * 0.035));
+  drawF(d.sheet, f, 0, 0, scale, face < 0, { rim: true });
+  drawSpecialStrings(id, face * (hand ? hand[0] - ax : 29) * scale, (hand ? hand[1] - ay : -106) * scale, scale * 1.17, face, swing);
+  ctx.restore();
+}
 
-  const d = P.d, x = center - 103, f = s.pulse > 0.65 ? d.punch : d.idle;
-  ctx.save(); ctx.globalAlpha = clamp(s.t * 5, 0, 1);
-  shadow(x, floor + 9, 49, 0.6);
-  ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.ellipse(x, floor + 9, 56, 12, 0, 0, Math.PI * 2); ctx.stroke();
-  drawF(d.sheet, f, x, floor + 9, 219 / frameH(d.sheet, d.idle), P.face < 0, { rim: true });
+function drawSpecialStack(x, floor, pulse) {
+  ctx.save(); ctx.translate(x, floor); ctx.rotate(pulse * 0.012 * Math.sign(x - W / 2));
+  ctx.fillStyle = '#101010'; ctx.strokeStyle = '#909090'; ctx.lineWidth = 3;
+  ctx.fillRect(-68, -159, 136, 159); ctx.strokeRect(-68, -159, 136, 159);
+  ctx.fillRect(-59, -193, 118, 30); ctx.strokeRect(-59, -193, 118, 30);
+  ctx.fillStyle = '#bcbcbc'; ctx.fillRect(-51, -173, 102, 3);
+  for (const row of [-117, -52]) for (const col of [-34, 34]) {
+    ctx.beginPath(); ctx.arc(col, row, 26 + pulse * 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#292929'; ctx.fill(); ctx.strokeStyle = '#676767'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(col, row, 9 + pulse * 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#8b8b8b'; ctx.fill();
+  }
+  text('Marshall', 0, -181, 15, '#ececec', 'center', 0, 'italic Georgia, serif');
+  ctx.restore();
+}
+
+function drawSpecialDrums(x, floor, s) {
+  const d = PLAYERS.ricky, side = (s.beat & 1) ? -1 : 1;
+  const frame = s.pulse > 0.5 ? d.punch : d.walk[0];
+  const scale = 161 / frameH(d.sheet, d.idle);
+  const bounce = s.pulse * 6;
+  const cymbals = [-94, 87];
+  shadow(x, floor, 111, 0.65);
+  drawF(d.sheet, frame, x - 14, floor - 28 - bounce, scale, side < 0, { rim: true });
+  ctx.save(); ctx.translate(x, floor);
+  ctx.strokeStyle = '#ccc'; ctx.lineWidth = 3;
+  for (const [i, cx] of cymbals.entries()) {
+    const cy = i === 0 ? -105 : -113;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, -1);
+    ctx.moveTo(cx - 16, 0); ctx.lineTo(cx, -16); ctx.lineTo(cx + 16, 0); ctx.stroke();
+    ctx.fillStyle = '#afafaf'; ctx.beginPath();
+    ctx.ellipse(cx, cy, 33, 5, (i === 0 ? -1 : 1) * s.pulse * 0.16, 0, Math.PI * 2);
+    ctx.fill(); ctx.strokeStyle = '#3c3c3c'; ctx.stroke(); ctx.strokeStyle = '#ccc';
+  }
+  for (const [tx, ty, tw] of [[-61, -76, 43], [-19, -90, 49], [23, -86, 48], [68, -66, 46]]) {
+    ctx.fillStyle = '#3b3b3b'; ctx.fillRect(tx - tw / 2, ty, tw, 31);
+    ctx.strokeRect(tx - tw / 2, ty, tw, 31);
+    ctx.fillStyle = '#bebebe'; ctx.beginPath(); ctx.ellipse(tx, ty, tw / 2, 6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#101010'; ctx.strokeStyle = '#c5c5c5'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(3, -39, 39 + bounce * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  const logo = IMG.logo_rumor;
+  if (logo) ctx.drawImage(logo, -28, -48, 62, 62 * logo.height / logo.width);
+  ctx.restore();
+
+  const [, , , , ax, ay] = sheetFrame(d.sheet, frame);
+  const hand = (frame === d.punch ? FRAMES.ricky.fists : FRAMES.ricky.hands)[frame];
+  if (hand) {
+    const hx = x - 14 + side * (hand[0] - ax) * scale, hy = floor - 28 - bounce + (hand[1] - ay) * scale;
+    ctx.save(); ctx.strokeStyle = '#ddd'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(hx - side * 7, hy - 8);
+    ctx.lineTo(hx + side * 44, hy + (s.pulse > 0.5 ? 19 : -25));
+    ctx.moveTo(x - 14 - side * 21, floor - 115);
+    ctx.lineTo(x - 14 - side * 49, floor - 135 + bounce * 5); ctx.stroke(); ctx.restore();
+  }
+}
+
+function drawSpecialMic(x, floor, s) {
+  const micX = x + 46, mouth = floor - 195;
+  ctx.save(); ctx.strokeStyle = '#b6b6b6'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(micX + 24, floor); ctx.lineTo(micX + 24, mouth + 23); ctx.lineTo(micX, mouth);
+  ctx.moveTo(micX + 3, floor + 2); ctx.lineTo(micX + 46, floor + 2); ctx.stroke();
+  ctx.strokeStyle = '#151515'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(micX + 18, mouth + 5); ctx.lineTo(micX, mouth); ctx.stroke();
+  ctx.fillStyle = '#e0e0e0'; ctx.beginPath(); ctx.ellipse(micX, mouth, 7, 6, 0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#eee'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.32 + s.pulse * 0.63;
+  for (const [i, angle] of [-0.47, -0.20, 0.15].entries()) {
+    const length = (33 + s.pulse * 67) * (i === 1 ? 1.18 : 0.87);
+    ctx.beginPath(); ctx.moveTo(micX + 24, mouth + 3);
+    ctx.lineTo(micX + 34 + length, mouth + Math.sin(angle) * length); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSpecialWaves(center, floor, s) {
+  const age = s.t - s.hitAt, opening = clamp(1 - s.t / 0.34, 0, 1);
+  ctx.save(); ctx.strokeStyle = '#fafafa'; ctx.lineJoin = 'bevel';
+  for (const face of [-1, 1]) {
+    ctx.translate(center, floor); ctx.scale(face, 1);
+    if (opening > 0) {
+      ctx.globalAlpha = opening * 0.77; ctx.lineWidth = 2.5;
+      for (let i = 0; i < 8; i++) {
+        const angle = -1.22 + i * 0.19, inner = 184 + i * 13, outer = inner + 205;
+        ctx.beginPath(); ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner - 95);
+        ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer - 95); ctx.stroke();
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const p = (age - i * 0.065) / 0.52;
+      if (p < 0 || p >= 1) continue;
+      const x = 320 + p * 380, spread = 44 + p * 85;
+      ctx.globalAlpha = (1 - p) * 0.72; ctx.lineWidth = 6 - p * 3;
+      ctx.beginPath(); ctx.moveTo(x - 15, -104 - spread);
+      ctx.lineTo(x + 30, -130); ctx.lineTo(x + 42, -105); ctx.lineTo(x + 22, -78);
+      ctx.lineTo(x - 8, -106 + spread); ctx.stroke();
+    }
+    ctx.scale(face, 1); ctx.translate(-center, -floor);
+  }
   ctx.restore();
 }
 
 function drawSpecial() {
-  const s = G.special, k = Math.min(1, s.t * 3), touch = Boolean(raise());
-  ctx.save(); ctx.fillStyle = `rgba(0,0,0,${0.5 * k})`; ctx.fillRect(-VX, 0, W + VX * 2, H); ctx.restore();   // oscurece el fondo durante el especial
+  const s = G.special, fade = clamp(s.t * 7, 0, 1);
+  const center = W / 2, lift = raise(), touch = Boolean(lift);
+  const front = 647 - lift, back = front - 84 + lift * 0.23;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,' + fade * 0.49 + ')'; ctx.fillRect(-VX, 0, W + VX * 2, H);
   Fire.draw('ui', 0, false);
-  const logo = IMG.logo_rumor, w = touch ? 270 + s.pulse * 12 : 450 + s.pulse * 18;
-  if (logo) {
-    const h = logo.height * w / logo.width;
-    ctx.save(); ctx.globalAlpha = k;
-    ctx.shadowColor = '#000'; ctx.shadowBlur = 18;
-    ctx.drawImage(logo, W / 2 - w / 2, (touch ? 302 : 320) - h / 2, w, h);
-    ctx.restore();
-  }
-  drawSpecialBand(s);
-  const bannerY = touch ? 214 : 157, bannerH = touch ? 48 : 84;
-  ctx.save(); ctx.globalAlpha = k;
-  ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(-VX, bannerY, W + VX * 2, bannerH);
-  ctx.fillStyle = '#fff'; ctx.fillRect(-VX, bannerY, W + VX * 2, 4); ctx.fillRect(-VX, bannerY + bannerH - 4, W + VX * 2, 4);
-  text('¡RUMOR EN VIVO!', W / 2, bannerY + bannerH / 2 + 2, touch ? 38 : 60, '#fff', 'center', touch ? 6 : 10, POW_FONT);
+  ctx.globalAlpha = fade;
+  drawSpecialWaves(center, front, s);
+  drawSpecialStack(center - 455, back + 51, s.pulse);
+  drawSpecialStack(center + 455, back + 51, s.pulse);
+  drawSpecialDrums(center + 153, back, s);
+  drawSpecialGuitarist('erik', center - 289, front - 20, 205, 1, s, 1.9);
+  drawSpecialGuitarist('rey', center + 319, front - 12, 205, -1, s, 3.1);
+  drawSpecialGuitarist('grillo', center, front + 5, 231, 1, s, 0);
+  drawSpecialMic(center, front + 5, s);
+  const bannerY = touch ? 214 : 157, bannerH = touch ? 45 : 65;
+  ctx.fillStyle = 'rgba(0,0,0,0.84)'; ctx.fillRect(-VX, bannerY, W + VX * 2, bannerH);
+  ctx.fillStyle = '#eee'; ctx.fillRect(-VX, bannerY, W + VX * 2, 3);
+  ctx.fillRect(-VX, bannerY + bannerH - 3, W + VX * 2, 3);
+  text('¡RUMOR EN VIVO!', center, bannerY + bannerH / 2 + 2, touch ? 33 : 46, '#fff', 'center', 7, POW_FONT);
   ctx.restore();
 }
 // --- presentación del poder de un jefe ---
