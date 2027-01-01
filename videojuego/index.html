@@ -2532,10 +2532,10 @@ function drawSpecialStrings(id) {
 
 // Separamos el torso y las manos de los cuadros de golpe de la hoja original.
 const SPECIAL_RIG = {
-  grillo: { torso: new Path2D('M0 118 H60 L59 94 L65 73 L68 57 L86 46 L88 40 L82 23 L88 5 L105-4 L129-2 L133 43 L122 53 L112 77 L102 113 H208 V235 H0 Z'), arm: [134, 48, 42, 9], shirt: [83, 76, 16, 19], oldGrip: [87, 62], neck: [27, -178], shoulders: [-13, 23] },
-  erik: { torso: new Path2D('M0 118 H52 L54 98 L60 74 L64 56 L70 43 L86 39 L77 22 L83 1 L106-4 L126 1 L130 41 L118 52 L106 71 L94 111 H200 V224 H0 Z'), arm: [122, 49, 42, 8], shirt: [78, 73, 17, 19], oldGrip: [76, 61], face: new Path2D('M80 21 Q77 7 92 1 Q112-4 121 10 L121 32 L117 44 Q110 56 102 56 L91 47 L84 36 Z'), shoulders: [-19, 26] },
-  rey: { torso: new Path2D('M0 117 H54 L55 97 L61 76 L63 58 L65 44 L77 38 L74 18 L80-4 L120-4 L124 39 L113 44 L109 56 L99 75 L91 113 H189 V219 H0 Z'), arm: [123, 46, 41, 8], shirt: [74, 73, 17, 19], oldGrip: [75, 61], face: new Path2D('M74 22 Q72 5 84 1 Q97-4 109 4 Q116 16 113 29 L108 36 L105 47 Q100 53 93 52 L81 44 Z'), shoulders: [-17, 24] },
-  ricky: { torso: new Path2D('M0 125 H49 L50 105 L56 82 L61 63 L64 52 L75 46 L78 40 L71 23 L76 4 L99-4 L122 1 L123 47 L110 53 L106 65 L95 93 L91 122 H187 V233 H0 Z'), arm: [124, 56, 34, 8], shirt: [71, 80, 16, 18], oldGrip: [67, 67], shoulders: [-19, 26] },
+  grillo: { torso: new Path2D('M0 118 H60 L59 94 L65 73 L68 57 L86 46 L88 40 L82 23 L88 5 L105-4 L129-2 L133 43 L122 53 L112 77 L102 113 H208 V235 H0 Z'), shirt: [83, 76, 16, 19], oldGrip: [87, 62], neck: [27, -178], shoulders: [-13, 23] },
+  erik: { torso: new Path2D('M0 118 H52 L54 98 L60 74 L64 56 L70 43 L86 39 L77 22 L83 1 L106-4 L126 1 L130 41 L118 52 L106 71 L94 111 H200 V224 H0 Z'), shirt: [78, 73, 17, 19], oldGrip: [76, 61], face: new Path2D('M80 21 Q77 7 92 1 Q112-4 121 10 L121 32 L117 44 Q110 56 102 56 L91 47 L84 36 Z'), shoulders: [-19, 26] },
+  rey: { torso: new Path2D('M0 117 H54 L55 97 L61 76 L63 58 L65 44 L77 38 L74 18 L80-4 L120-4 L124 39 L113 44 L109 56 L99 75 L91 113 H189 V219 H0 Z'), shirt: [74, 73, 17, 19], oldGrip: [75, 61], face: new Path2D('M74 22 Q72 5 84 1 Q97-4 109 4 Q116 16 113 29 L108 36 L105 47 Q100 53 93 52 L81 44 Z'), shoulders: [-17, 24] },
+  ricky: { torso: new Path2D('M0 125 H49 L50 105 L56 82 L61 63 L64 52 L75 46 L78 40 L71 23 L76 4 L99-4 L122 1 L123 47 L110 53 L106 65 L95 93 L91 122 H187 V233 H0 Z'), shirt: [71, 80, 16, 18], oldGrip: [67, 67], shoulders: [-19, 26] },
 };
 
 const specialBodies = new Map();
@@ -2566,50 +2566,116 @@ function drawSpecialBody(id, scale) {
   ctx.drawImage(base, x * scale, y * scale, base.width * scale, base.height * scale);
 }
 
-function drawSpecialGrip(id, x, y, scale, angle) {
-  const d = PLAYERS[id], [u, v] = FRAMES[d.sheet].fists[d.punch], radius = 8;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
-  ctx.beginPath(); ctx.ellipse(0, 0, 8, 6.6, 0, 0, Math.PI * 2); ctx.clip();
-  ctx.drawImage(IMG[d.sheet], u - radius, v - radius, radius * 2, radius * 2, -radius, -radius, radius * 2, radius * 2);
+// Segmentos recortados de los fotogramas jugables: manga, antebrazo y mano.
+const SPECIAL_ARM_FRAMES = {
+  grillo: {
+    near: { joints: [[66, 49], [46, 81], [77, 65], [88, 60]], outlines: [
+      'M53 49 Q61 39 76 42 L81 52 Q61 62 57 79 L52 87 43 93 39 87 Q42 70 53 49Z',
+      'M40 82 Q53 65 76 59 L82 68 Q62 76 51 89 L44 93 39 90Z',
+      'M75 60 Q81 51 92 49 L98 54 96 65 Q90 71 78 70Z',
+    ] },
+    far: { joints: [[119, 48], [151, 51], [187, 52], [199, 55]], outlines: [
+      'M114 45 Q129 41 156 46 L157 57 L128 60 114 58Z',
+      'M145 45 Q164 44 189 45 L191 56 L147 59Z',
+      'M186 45 Q198 44 206 48 L208 57 203 64 194 61 187 56Z',
+    ] },
+  },
+  erik: {
+    near: { joints: [[62, 47], [40, 76], [70, 62], [79, 54]], outlines: [
+      'M50 48 Q61 38 77 42 L77 51 L65 59 53 75 46 85 35 83 Q35 67 50 48Z',
+      'M36 73 Q47 67 63 61 L71 55 78 62 71 70 Q53 78 43 89 L35 87Z',
+      'M68 56 Q73 46 85 47 L92 53 88 64 Q80 69 70 69Z',
+    ] },
+    far: { joints: [[118, 48], [151, 50], [179, 52], [191, 54]], outlines: [
+      'M111 43 Q128 41 154 45 L155 56 125 60 112 56Z',
+      'M145 44 Q164 46 182 45 L184 55 Q163 52 148 59Z',
+      'M177 46 L196 46 199 50 197 56 192 63 186 59 179 55Z',
+    ] },
+  },
+  rey: {
+    near: { joints: [[56, 47], [42, 70], [65, 58], [74, 54]], outlines: [
+      'M47 46 Q57 35 71 42 L75 49 L66 56 54 73 L47 82 37 80 Q35 64 47 46Z',
+      'M38 68 Q50 66 64 53 L72 56 72 64 Q57 76 47 83 L38 86 35 78Z',
+      'M64 53 Q71 44 80 46 L84 51 81 61 69 65 64 61Z',
+    ] },
+    far: { joints: [[111, 43], [143, 45], [167, 46], [178, 49]], outlines: [
+      'M104 41 Q118 36 147 39 L150 51 115 55 104 50Z',
+      'M138 39 Q156 42 170 41 L174 51 151 53 138 53Z',
+      'M166 41 L183 42 187 48 184 54 178 58 171 55 167 51Z',
+    ] },
+  },
+  ricky: {
+    near: { joints: [[53, 59], [39, 83], [65, 72], [75, 68]], outlines: [
+      'M43 56 Q55 45 69 54 L70 63 L60 71 50 84 43 93 33 90 Q31 76 43 56Z',
+      'M34 82 Q47 74 62 68 L70 65 76 72 70 79 Q56 85 46 95 L33 96Z',
+      'M65 65 Q70 58 81 59 L88 64 84 76 73 80 65 76Z',
+    ] },
+    far: { joints: [[106, 55], [139, 56], [167, 56], [179, 60]], outlines: [
+      'M96 51 Q116 47 143 51 L146 63 127 66 108 69 98 62Z',
+      'M134 51 Q152 50 172 51 L172 61 Q154 63 137 66Z',
+      'M166 51 L184 51 187 56 186 64 181 70 174 67 168 62Z',
+    ] },
+  },
+};
+
+const specialArmCache = new Map();
+function specialArmArt(id, side) {
+  const key = id + ':' + side;
+  if (specialArmCache.has(key)) return specialArmCache.get(key);
+
+  const d = PLAYERS[id], sprite = IMG[d.sheet];
+  const [left, top, right, bottom] = sheetFrame(d.sheet, d.punch);
+  const { joints, outlines } = SPECIAL_ARM_FRAMES[id][side];
+  const pieces = outlines.map((outline, i) => {
+    const [x, y] = joints[i], [nextX, nextY] = joints[i + 1];
+    const length = Math.hypot(nextX - x, nextY - y);
+    const pad = 16, center = 22;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(length) + pad * 2; canvas.height = center * 2;
+    const g = canvas.getContext('2d');
+    g.translate(pad, center); g.rotate(-Math.atan2(nextY - y, nextX - x)); g.translate(-x, -y);
+    g.clip(new Path2D(outline));
+    g.drawImage(sprite, left, top, right - left, bottom - top, 0, 0, right - left, bottom - top);
+    return { canvas, pad, center, length };
+  });
+  specialArmCache.set(key, pieces);
+  return pieces;
+}
+
+function drawSpecialArmPiece(piece, x, y, angle, scale, length) {
+  const sx = length / piece.length;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  ctx.drawImage(piece.canvas, -piece.pad * sx, -piece.center * scale, piece.canvas.width * sx, piece.canvas.height * scale);
   ctx.restore();
 }
 
-function drawSpecialLimb(id, shoulder, elbow, hand, scale) {
-  const d = PLAYERS[id], im = IMG[d.sheet], [left, top] = sheetFrame(d.sheet, d.punch);
-  const { arm: [u, v, w, h], shirt: [sx, sy, sw, sh] } = SPECIAL_RIG[id];
-  const width = 11.7 * scale;
-  const upperLength = Math.hypot(elbow[0] - shoulder[0], elbow[1] - shoulder[1]);
-  const sleeveLength = upperLength * 0.55;
+function drawSpecialLimb(id, side, shoulder, hand, scale, bend, handAngle) {
+  const [upper, lower, grip] = specialArmArt(id, side);
+  const dx = hand[0] - shoulder[0], dy = hand[1] - shoulder[1];
+  const distance = Math.max(0.001, Math.hypot(dx, dy));
+  const ux = dx / distance, uy = dy / distance;
 
-  ctx.save(); ctx.translate(...shoulder); ctx.rotate(Math.atan2(elbow[1] - shoulder[1], elbow[0] - shoulder[0]));
-  ctx.beginPath(); ctx.moveTo(-5, -width * 0.31);
-  ctx.quadraticCurveTo(width * 0.7, -width * 0.8, sleeveLength, -width * 0.61);
-  ctx.quadraticCurveTo(upperLength + 3, -width * 0.32, upperLength + 3, width * 0.09);
-  ctx.quadraticCurveTo(upperLength + 2, width * 0.62, sleeveLength, width * 0.54);
-  ctx.quadraticCurveTo(-8, width * 0.75, -5, -width * 0.31);
-  ctx.strokeStyle = '#151515'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.clip();
-  ctx.drawImage(im, left + u, top + v, w, h, sleeveLength - 2, -width, upperLength - sleeveLength + 8, width * 2);
-  ctx.drawImage(im, left + sx, top + sy, sw, sh, -8, -width, sleeveLength + 9, width * 2);
-  ctx.restore();
-
-  const length = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
-  const angle = Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]);
-  ctx.save(); ctx.translate(...elbow); ctx.rotate(angle);
-  ctx.beginPath(); ctx.moveTo(-4, -width * 0.22);
-  ctx.quadraticCurveTo(width * 0.43, -width * 0.63, length + 1, -width * 0.29);
-  ctx.lineTo(length + 1, width * 0.3);
-  ctx.quadraticCurveTo(width * 0.25, width * 0.62, -4, width * 0.36); ctx.closePath();
-  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2; ctx.stroke(); ctx.clip();
-  ctx.drawImage(im, left + u, top + v, w, h, -5, -width * 0.67, length + 7, width * 1.34);
-  ctx.restore();
-  drawSpecialGrip(id, ...hand, scale, angle);
+  // Cada vínculo conserva su grosor. Solo se estira levemente al alcanzar notas lejanas.
+  const a = Math.max(36, upper.length) * scale, b = Math.max(32, lower.length) * scale;
+  const reach = Math.max(1, (distance + 3 * scale) / (a + b));
+  const along = clamp((distance * distance + (a * a - b * b) * reach * reach) / (2 * distance), -a * reach, a * reach);
+  const out = Math.sqrt(Math.max(0, (a * reach) ** 2 - along ** 2)) * bend;
+  const ex = shoulder[0] + along * ux - out * uy, ey = shoulder[1] + along * uy + out * ux;
+  const foreAngle = Math.atan2(hand[1] - ey, hand[0] - ex);
+  drawSpecialArmPiece(upper, ...shoulder, Math.atan2(ey - shoulder[1], ex - shoulder[0]), scale, a * reach);
+  drawSpecialArmPiece(lower, ex, ey, foreAngle, scale, Math.hypot(hand[0] - ex, hand[1] - ey));
+  drawSpecialArmPiece(grip, ...hand, handAngle ?? foreAngle, scale, grip.length * scale);
 }
 
 const SPECIAL_MOTION_RATE = 0.7;
 
-function specialStroke(s, shift = 0) {
+function specialStrokePhase(s, shift = 0) {
   const beat = Math.max(0, s.beat) + (s.t - s.voiceAt) / BEAT;
-  const phase = (beat * 2 * SPECIAL_MOTION_RATE + shift) % 1;
+  return (beat * 2 * SPECIAL_MOTION_RATE + shift) % 1;
+}
+
+function specialStroke(s, shift = 0) {
+  const phase = specialStrokePhase(s, shift);
   // Caída corta y seca; el brazo vuelve arriba durante el resto del pulso.
   return phase < 0.24 ? -1 + 2 * (phase / 0.24) ** 2 : 1 - 2 * ((phase - 0.24) / 0.76);
 }
@@ -2639,8 +2705,8 @@ function drawSpecialGuitarist(id, x, floor, height, s, offset) {
   drawSpecialStrings(id); ctx.restore();
 
   const shoulderY = -height * 0.73;
-  drawSpecialLimb(id, [front * scale, shoulderY], [fret[0] * 0.77, fret[1] + 26 * scale], fret, scale);
-  drawSpecialLimb(id, [back * scale, shoulderY + 6], [pick[0] - 25 * scale, pick[1] - (21 - stroke * 6) * scale], pick, scale);
+  drawSpecialLimb(id, 'far', [front * scale, shoulderY], fret, scale, 1, angle + 0.28);
+  drawSpecialLimb(id, 'near', [back * scale, shoulderY + 6], pick, scale, 1, angle + 0.65 + stroke * 0.31);
 
   const { cleanFace, x: faceX, y: faceY } = specialBodyArt(id);
   if (cleanFace) ctx.drawImage(cleanFace, faceX * scale, faceY * scale, cleanFace.width * scale, cleanFace.height * scale);
@@ -2724,25 +2790,32 @@ function drawSpecialDrums(x, floor, s) {
   const accent = (s.beat & 1) === 0, bounce = s.pulse * 11;
   const swing = Math.sin(s.t * 10.5 * SPECIAL_MOTION_RATE) * 10;
   const bodyX = x - 15 + swing, bodyY = floor - 17 + bounce * 0.6;
+  const turn = swing * 0.011;
   const cymbals = [-94, 87];
   const sticks = [-1, 1].map((side, i) => {
-    const stroke = specialStroke(s, i ? 0.18 : 0.7);
+    const phase = specialStrokePhase(s, i ? 0.18 : 0.7);
     const crash = i === 1 ? accent : (s.beat & 3) === 3;
     const tx = x + side * (crash ? 90 : 39);
     const ty = floor - (crash ? 111 : 82);
-    const hit = clamp((stroke + 1) / 2, 0, 1);
-    return { side, hit, crash, tx, ty,
-      tip: [tx + side * (1 - hit) * 13, ty - (1 - hit) * (crash ? 68 : 53)],
-      wrist: [tx - side * (27 + (1 - hit) * 14), ty - 17 - (1 - hit) * 32],
-    };
+    // Levanta, cae y rebota. La muñeca gira más que el antebrazo al pegar.
+    const drive = phase < 0.24 ? (phase / 0.24) ** 2 : (1 - (phase - 0.24) / 0.76) ** 1.9;
+    const shaft = crash ? 48 : 43;
+    const contactAngle = 0.46, liftAngle = -0.96;
+    const tipAngle = lerp(liftAngle, contactAngle, drive);
+    const wrist = [tx - side * (shaft * Math.cos(contactAngle) + (1 - drive) * 13),
+      ty - shaft * Math.sin(contactAngle) - (1 - drive) * (crash ? 32 : 26)];
+    const axis = [side * Math.cos(tipAngle), Math.sin(tipAngle)];
+    const tip = [wrist[0] + axis[0] * shaft, wrist[1] + axis[1] * shaft];
+    return { side, hit: drive, crash, tx, ty, wrist, tip, axis };
   });
   shadow(x, floor, 113, 0.65);
-  ctx.save(); ctx.translate(bodyX, bodyY); ctx.rotate(swing * 0.014);
+  ctx.save(); ctx.translate(bodyX, bodyY); ctx.rotate(turn);
   drawSpecialBody('ricky', scale); ctx.restore();
   for (const stick of sticks) {
-    const { side, wrist } = stick;
-    drawSpecialLimb('ricky', [bodyX + side * 18, bodyY - 117],
-      [bodyX + side * 33, bodyY - 91 - (1 - stick.hit) * 14], wrist, scale);
+    const { side, wrist, axis } = stick;
+    const sx = side * 19, sy = -115;
+    const shoulder = [bodyX + sx * Math.cos(turn) - sy * Math.sin(turn), bodyY + sx * Math.sin(turn) + sy * Math.cos(turn)];
+    drawSpecialLimb('ricky', side < 0 ? 'near' : 'far', shoulder, wrist, scale, -side, Math.atan2(axis[1], axis[0]) + side * 0.24);
   }
 
   ctx.save(); ctx.translate(x, floor);
@@ -2767,9 +2840,9 @@ function drawSpecialDrums(x, floor, s) {
   ctx.restore();
 
   ctx.save(); ctx.lineCap = 'round';
-  for (const { side, hit, tx, ty, wrist, tip } of sticks) {
+  for (const { side, hit, tx, ty, wrist, tip, axis } of sticks) {
     ctx.strokeStyle = '#181818'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(...wrist); ctx.lineTo(...tip); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(wrist[0] - axis[0] * 6, wrist[1] - axis[1] * 6); ctx.lineTo(...tip); ctx.stroke();
     ctx.strokeStyle = '#eee'; ctx.lineWidth = 2.7; ctx.stroke();
     if (hit > 0.76) {
       const length = 10 + hit * 11;
@@ -3268,7 +3341,10 @@ async function boot() {
     const url = window.FONTS && FONTS[file]; if (!url) continue;
     try { const ff = new FontFace(fam, `url(${url})`); await ff.load(); document.fonts.add(ff); } catch (e) { console.warn('fuente', fam, e); }
   }
-  for (const id of PLAYER_ORDER) specialBodyArt(id);
+  for (const id of PLAYER_ORDER) {
+    specialBodyArt(id);
+    specialArmArt(id, 'near'); specialArmArt(id, 'far');
+  }
   for (const id of Object.keys(SPECIAL_STRINGS)) specialInstrumentArt(id);
   for (const [id, url] of Object.entries(window.VIDEOS || {})) {
     const v = document.createElement('video'); v.src = url; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
