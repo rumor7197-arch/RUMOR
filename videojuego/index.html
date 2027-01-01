@@ -1774,10 +1774,11 @@ function updateSpecial(dt) {
     s.voiceAt = s.t;
     if (bi % 2 === 0) {
       s.hitAt = s.t;
-      G.shake = Math.max(G.shake, 12); Sfx.kick({ verb: 0.3 });
+      G.shake = Math.max(G.shake, 15); Sfx.kick({ verb: 0.16 });
+      if (bi % 4 === 0) Sfx.crash({ verb: 0.12 });
       FX.spr(FXF.ring[0], s.cx, 650, 1.2, 0.5, { rot: 0, sy: 0.3, grow: 2.2 });
       for (const e of E) if (e.hittable() && e.state !== 'enter') hitEnemy(e, { dmg: e.d.boss ? 16 : 11, kb: 120, special: true, heavy: true }, sign(e.x - s.cx) || 1);
-    } else Sfx.snare({ verb: 0.22 });
+    } else Sfx.snare({ verb: 0.1 });
   }
   // se puede cortar antes (desde el segundo especial de la etapa) apretando de nuevo
   const skip = G.specialsUsed > 1 && s.t > 1.2 && (tap(K.special) || tap(K.punch) || tap(K.jump));
@@ -2391,13 +2392,15 @@ function drawHUD() {
 const SPECIAL_STRINGS = {
   grillo: { body: new Path2D('M-14-7 Q-30-6-23-28 L-16-36 Q-31-36-44-22 C-69-28-81-12-76 8 C-73 28-50 33-35 16 Q-28 9-22 19 L-17 14 -19 7 Z'), neck: 68, fill: '#292929', head: new Path2D('M67-6 L91-11 83 5 67 6 Z'), strings: 6 },
   erik: { body: new Path2D('M-14-6 C-32-7-33-12-23-29 Q-42-28-46-15 C-64-19-73-9-72 6 C-70 24-51 25-39 15 Q-33 10-25 19 Q-22 15-23 7 L-14 6 Z'), neck: 60, fill: '#787878', head: new Path2D('M59-5 Q68-6 76-10 L80-8 79-3 81 0 79 3 80 8 76 9 Q69 6 59 5 Z'), strings: 6 },
-  rey: { body: new Path2D('M-16-7 Q-31-10-25-26 Q-40-28-47-15 Q-74-21-76 0 Q-75 25-53 24 Q-37 24-30 9 L-16 7 Z'), neck: 81, fill: '#c5c5c5', head: new Path2D('M80-5 Q99-13 103-6 L97 5 80 6 Z'), strings: 4 },
+  rey: { body: new Path2D('M-15-7 Q-26-8-20-24 Q-33-34-45-18 C-61-21-79-17-80-2 C-83 14-69 28-54 26 Q-38 25-29 14 Q-21 12-16 7 Z'), neck: 86, fill: '#565656', head: new Path2D('M85-5 C91-10 102-12 109-7 Q110-2 104 3 L101 8 85 6 Z'), strings: 4 },
 };
 
 function drawSpecialStrings(id) {
   const { body, neck, fill, head, strings } = SPECIAL_STRINGS[id];
   ctx.save(); ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#0a0a0a'; ctx.lineWidth = 5; ctx.fillStyle = fill;
+  const finish = ctx.createLinearGradient(-77, -27, -20, 23);
+  finish.addColorStop(0, '#202020'); finish.addColorStop(0.5, fill); finish.addColorStop(1, '#161616');
+  ctx.strokeStyle = '#0a0a0a'; ctx.lineWidth = 4; ctx.fillStyle = finish;
   ctx.fill(body); ctx.stroke(body);
   ctx.strokeStyle = id === 'grillo' ? '#e2e2e2' : '#bcbcbc'; ctx.lineWidth = 1.7; ctx.stroke(body);
   if (id !== 'rey') {
@@ -2413,6 +2416,17 @@ function drawSpecialStrings(id) {
       ctx.bezierCurveTo(-65, y - 7, -49, y + 8, -23, y - 4); ctx.stroke();
     }
     ctx.restore();
+  } else if (id === 'erik') {
+    ctx.strokeStyle = '#bfbfbf'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-37, -17); ctx.quadraticCurveTo(-67, -19, -66, 5);
+    ctx.quadraticCurveTo(-61, 20, -42, 13); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-28, -17); ctx.quadraticCurveTo(-27, -9, -19, -8); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#202020'; ctx.strokeStyle = '#b0b0b0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-60, -8); ctx.quadraticCurveTo(-44, -16, -23, -10);
+    ctx.lineTo(-18, 1); ctx.quadraticCurveTo(-32, 16, -49, 15); ctx.lineTo(-60, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#888';
+    for (const [x, y] of [[-55, -6], [-39, -12], [-24, -6], [-32, 10], [-47, 13]]) ctx.fillRect(x, y, 1.6, 1.6);
   }
   ctx.fillStyle = '#191919'; ctx.fillRect(-20, -5.6, neck + 20, 11.2); ctx.fill(head);
   ctx.strokeStyle = '#c8c8c8'; ctx.lineWidth = 1; ctx.strokeRect(-20, -5.6, neck + 20, 11.2); ctx.stroke(head);
@@ -2423,6 +2437,12 @@ function drawSpecialStrings(id) {
   ctx.fillStyle = id === 'erik' ? '#c5c5c5' : '#121212';
   ctx.fillRect(-46, -8.5, 9, 17); ctx.fillRect(-30, -8.5, 9, 17);
   ctx.fillStyle = '#a8a8a8'; ctx.fillRect(-55, -7, 4, 14);
+  if (id === 'grillo') {
+    ctx.strokeStyle = '#bababa'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-53, 7); ctx.lineTo(-46, 14); ctx.lineTo(-33, 13); ctx.stroke();
+  } else if (id === 'rey') {
+    ctx.fillStyle = '#c8c8c8'; ctx.fillRect(-61, -8, 8, 16);
+  }
   for (let i = 0; i < strings; i++) {
     const y = (i - (strings - 1) / 2) * 1.18;
     ctx.strokeStyle = '#e5e5e5'; ctx.lineWidth = 0.55;
@@ -2438,55 +2458,125 @@ function drawSpecialStrings(id) {
   ctx.restore();
 }
 
-const SPECIAL_PICK_GRIP = { grillo: [85, 62], erik: [76, 60], rey: [75, 61] };
+// Separamos el torso y las manos de los cuadros de golpe de la hoja original.
+const SPECIAL_RIG = {
+  grillo: { torso: new Path2D('M0 118 H60 L59 94 L65 73 L68 57 L86 46 L88 40 L82 23 L88 5 L105-4 L129-2 L133 43 L122 53 L112 77 L102 113 H208 V235 H0 Z'), arm: [134, 48, 42, 9], shirt: [83, 76, 16, 19], oldGrip: [87, 62], neck: [27, -178], shoulders: [-13, 23] },
+  erik: { torso: new Path2D('M0 118 H52 L54 98 L60 74 L64 56 L70 43 L86 39 L77 22 L83 1 L106-4 L126 1 L130 41 L118 52 L106 71 L94 111 H200 V224 H0 Z'), arm: [122, 49, 42, 8], shirt: [78, 73, 17, 19], oldGrip: [76, 61], shoulders: [-19, 26] },
+  rey: { torso: new Path2D('M0 117 H54 L55 97 L61 76 L63 58 L65 44 L77 38 L74 18 L80-4 L120-4 L124 39 L113 44 L109 56 L99 75 L91 113 H189 V219 H0 Z'), arm: [123, 46, 41, 8], shirt: [74, 73, 17, 19], oldGrip: [75, 61], shoulders: [-17, 24] },
+  ricky: { torso: new Path2D('M0 125 H49 L50 105 L56 82 L61 63 L64 52 L75 46 L78 40 L71 23 L76 4 L99-4 L122 1 L123 47 L110 53 L106 65 L95 93 L91 122 H187 V233 H0 Z'), arm: [124, 56, 34, 8], shirt: [71, 80, 16, 18], oldGrip: [67, 67], shoulders: [-19, 26] },
+};
 
-function drawSpecialGrip(sheet, atlasX, atlasY, x, y, scale, radius, offset = 0) {
-  ctx.save(); ctx.beginPath();
-  ctx.ellipse(x, y + offset, radius * scale, radius * scale * 0.87, 0, 0, Math.PI * 2);
-  ctx.clip();
-  ctx.drawImage(IMG[sheet], atlasX - radius, atlasY - radius, radius * 2, radius * 2,
-    x - radius * scale, y - radius * scale + offset, radius * 2 * scale, radius * 2 * scale);
+function drawSpecialBody(id, scale) {
+  const d = PLAYERS[id], im = IMG[d.sheet];
+  const [left, top, right, bottom, ax, ay] = sheetFrame(d.sheet, d.punch);
+  const w = right - left, h = bottom - top;
+  ctx.save(); ctx.scale(scale, scale); ctx.translate(left - ax, top - ay);
+  const { torso, shirt: [sx, sy, sw, sh], oldGrip: [gx, gy] } = SPECIAL_RIG[id];
+  ctx.clip(torso); ctx.drawImage(im, left, top, w, h, 0, 0, w, h);
+  ctx.beginPath(); ctx.ellipse(gx, gy, 14, 12, 0, 0, Math.PI * 2); ctx.clip();
+  ctx.drawImage(im, left + sx, top + sy, sw, sh, gx - 14, gy - 12, 28, 24);
   ctx.restore();
 }
 
+function drawSpecialGrip(id, x, y, scale, angle) {
+  const d = PLAYERS[id], [u, v] = FRAMES[d.sheet].fists[d.punch], radius = 8;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
+  ctx.beginPath(); ctx.ellipse(0, 0, 8, 6.6, 0, 0, Math.PI * 2); ctx.clip();
+  ctx.drawImage(IMG[d.sheet], u - radius, v - radius, radius * 2, radius * 2, -radius, -radius, radius * 2, radius * 2);
+  ctx.restore();
+}
+
+function drawSpecialLimb(id, shoulder, elbow, hand, scale) {
+  const d = PLAYERS[id], im = IMG[d.sheet], [left, top] = sheetFrame(d.sheet, d.punch);
+  const { arm: [u, v, w, h], shirt: [sx, sy, sw, sh] } = SPECIAL_RIG[id];
+  const width = 11.7 * scale;
+  const upperLength = Math.hypot(elbow[0] - shoulder[0], elbow[1] - shoulder[1]);
+  const sleeveLength = upperLength * 0.55;
+
+  ctx.save(); ctx.translate(...shoulder); ctx.rotate(Math.atan2(elbow[1] - shoulder[1], elbow[0] - shoulder[0]));
+  ctx.beginPath(); ctx.moveTo(-5, -width * 0.31);
+  ctx.quadraticCurveTo(width * 0.7, -width * 0.8, sleeveLength, -width * 0.61);
+  ctx.quadraticCurveTo(upperLength + 3, -width * 0.32, upperLength + 3, width * 0.09);
+  ctx.quadraticCurveTo(upperLength + 2, width * 0.62, sleeveLength, width * 0.54);
+  ctx.quadraticCurveTo(-8, width * 0.75, -5, -width * 0.31);
+  ctx.strokeStyle = '#151515'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.clip();
+  ctx.drawImage(im, left + u, top + v, w, h, sleeveLength - 2, -width, upperLength - sleeveLength + 8, width * 2);
+  ctx.drawImage(im, left + sx, top + sy, sw, sh, -8, -width, sleeveLength + 9, width * 2);
+  ctx.restore();
+
+  const length = Math.hypot(hand[0] - elbow[0], hand[1] - elbow[1]);
+  const angle = Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]);
+  ctx.save(); ctx.translate(...elbow); ctx.rotate(angle);
+  ctx.beginPath(); ctx.moveTo(-4, -width * 0.22);
+  ctx.quadraticCurveTo(width * 0.43, -width * 0.63, length + 1, -width * 0.29);
+  ctx.lineTo(length + 1, width * 0.3);
+  ctx.quadraticCurveTo(width * 0.25, width * 0.62, -4, width * 0.36); ctx.closePath();
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2; ctx.stroke(); ctx.clip();
+  ctx.drawImage(im, left + u, top + v, w, h, -5, -width * 0.67, length + 7, width * 1.34);
+  ctx.restore();
+  drawSpecialGrip(id, ...hand, scale, angle);
+}
+
+function specialStroke(s, subdivisions, shift = 0) {
+  const phase = (((s.t - s.voiceAt) / BEAT) * subdivisions + shift) % 1;
+  // Caída corta y seca; el brazo vuelve arriba durante el resto del pulso.
+  return phase < 0.24 ? -1 + 2 * (phase / 0.24) ** 2 : 1 - 2 * ((phase - 0.24) / 0.76);
+}
+
 function drawSpecialGuitarist(id, x, floor, height, face, s, offset) {
-  const d = PLAYERS[id], frame = d.punch;
-  const [left, top, , , ax, ay] = sheetFrame(d.sheet, frame);
-  const [pickU, pickV] = SPECIAL_PICK_GRIP[id];
-  const [fretU, fretV] = FRAMES[d.sheet].fists[frame];
+  const d = PLAYERS[id], lead = id === 'grillo', bass = id === 'rey';
   const scale = height / frameH(d.sheet, d.idle);
-  const pickX = (left + pickU - ax) * scale, pickY = (top + pickV - ay) * scale;
-  const fretX = (fretU - ax) * scale, fretY = (fretV - ay) * scale;
-  const phrase = Math.sin(s.t * 13 + offset);
-  const picking = Math.sin(s.t * (id === 'rey' ? 31 : 43) + offset);
-  const lead = id === 'grillo';
-  const step = phrase * (lead ? 6 : 15);
-  const bend = lead ? 0.035 + s.pulse * 0.055 + phrase * 0.062 : -0.11 - s.pulse * 0.12 + phrase * 0.14;
-  const angle = Math.atan2(fretY - pickY, fretX - pickX);
-  const instrumentScale = Math.hypot(fretX - pickX, fretY - pickY) / (id === 'rey' ? 105 : 97);
+  const stance = Math.sin(s.t * 12.5 + offset);
+  const stroke = specialStroke(s, 2, lead ? 0 : bass ? 0.31 : 0.11);
+  const sway = (lead ? 7 : 17) * stance, crouch = (1 + stance) * (lead ? 6 : 10) + s.pulse * 5;
+  const lean = (lead ? 0.12 : 0.055) + stance * (lead ? 0.085 : 0.17) + stroke * 0.045;
+  const guitarX = (lead ? 33 : 28) * scale, guitarY = -height * 0.43 + Math.max(stroke, 0) * 5;
+  const angle = (bass ? -0.63 : -0.46) + stance * 0.12 + stroke * 0.06;
+  const unit = scale * (bass ? 1.19 : 1.24), cosine = Math.cos(angle), sine = Math.sin(angle);
+  const point = (gx, gy) => [guitarX + unit * (gx * cosine - gy * sine), guitarY + unit * (gx * sine + gy * cosine)];
+  const fret = point((bass ? 52 : 40) + 13 * stance, -2);
+  const pick = point(-40, stroke * (bass ? 8 : 20));
+  const [back, front] = SPECIAL_RIG[id].shoulders;
 
-  shadow(x + step, floor, 55, 0.58);
-  ctx.save(); ctx.translate(x + step, floor - Math.max(0, phrase) * s.pulse * 7);
-  ctx.scale(face, 1); ctx.rotate(bend);
-  drawF(d.sheet, frame, 0, 0, scale, false, { rim: true });
-  ctx.strokeStyle = '#111'; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(pickX + 11, pickY - 21); ctx.lineTo(pickX - 28, pickY + 18); ctx.stroke();
-  ctx.strokeStyle = '#999'; ctx.lineWidth = 1.1; ctx.stroke();
-
-  ctx.save(); ctx.translate(pickX, pickY); ctx.rotate(angle);
-  ctx.scale(instrumentScale, instrumentScale); ctx.translate(42, 0);
+  shadow(x + sway, floor, 53, 0.56);
+  ctx.save(); ctx.translate(x + sway, floor + crouch); ctx.scale(face, 1); ctx.rotate(lean);
+  drawSpecialBody(id, scale);
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(front * scale, -height * 0.76); ctx.lineTo(guitarX - 48 * unit, guitarY + 12); ctx.stroke();
+  ctx.strokeStyle = '#949494'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.save(); ctx.translate(guitarX, guitarY); ctx.rotate(angle); ctx.scale(unit, unit);
   drawSpecialStrings(id); ctx.restore();
-  drawSpecialGrip(d.sheet, fretU, fretV, fretX, fretY, scale, 9);
-  drawSpecialGrip(d.sheet, left + pickU, top + pickV, pickX, pickY, scale, 9, picking * 4);
 
-  if (Math.abs(picking) > 0.56) {
-    ctx.strokeStyle = '#eee'; ctx.globalAlpha *= 0.76; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(pickX - 13, pickY - 14);
-    ctx.quadraticCurveTo(pickX - 25, pickY, pickX - 14, pickY + 15);
-    ctx.moveTo(pickX - 7, pickY - 12);
-    ctx.quadraticCurveTo(pickX - 15, pickY, pickX - 8, pickY + 12); ctx.stroke();
+  const shoulderY = -height * 0.73;
+  drawSpecialLimb(id, [front * scale, shoulderY], [fret[0] * 0.77, fret[1] + 26 * scale], fret, scale);
+  drawSpecialLimb(id, [back * scale, shoulderY + 6], [pick[0] - 25 * scale, pick[1] - (21 - stroke * 6) * scale], pick, scale);
+
+  if (stroke > 0.27) {
+    ctx.strokeStyle = '#f6f6f6'; ctx.lineWidth = 2.3; ctx.globalAlpha *= 0.65 + stroke * 0.24;
+    for (const [i, length] of [25, 36, 19].entries()) {
+      const sx = pick[0] - 9 - i * 7;
+      ctx.beginPath(); ctx.moveTo(sx + 7, pick[1] - length);
+      ctx.quadraticCurveTo(sx - 9, pick[1] - 5, sx - 1, pick[1] + 11); ctx.stroke();
+    }
+  }
+
+  let voice;
+  if (lead) {
+    const [nx, ny] = SPECIAL_RIG.grillo.neck;
+    const mouthX = nx * scale, mouthY = ny * scale;
+    const shout = clamp(1 - (s.t - s.voiceAt) * 3.1, 0, 1);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#101010'; ctx.beginPath();
+    ctx.ellipse(mouthX, mouthY + 2, 4.6 * scale, (2.5 + shout * 3.1) * scale, -0.21, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1.25 * scale;
+    ctx.beginPath(); ctx.moveTo(mouthX - 2 * scale, mouthY); ctx.lineTo(mouthX + 2.7 * scale, mouthY - 1); ctx.stroke();
+    voice = {
+      x: x + sway + mouthX * Math.cos(lean) - mouthY * Math.sin(lean),
+      y: floor + crouch + mouthX * Math.sin(lean) + mouthY * Math.cos(lean),
+    };
   }
   ctx.restore();
+  return voice;
 }
 
 let specialGrille;
@@ -2536,22 +2626,40 @@ function drawSpecialStack(x, floor, s) {
 }
 
 function drawSpecialDrums(x, floor, s) {
-  const d = PLAYERS.ricky, side = (s.beat & 1) ? -1 : 1;
-  const frame = s.pulse > 0.5 ? d.punch : d.walk[0];
-  const scale = 161 / frameH(d.sheet, d.idle);
-  const bounce = s.pulse * 6;
+  const d = PLAYERS.ricky, scale = 167 / frameH(d.sheet, d.idle);
+  const accent = (s.beat & 1) === 0, bounce = s.pulse * 11;
+  const swing = Math.sin(s.t * 10.5) * 10;
+  const bodyX = x - 15 + swing, bodyY = floor - 17 + bounce * 0.6;
   const cymbals = [-94, 87];
-  shadow(x, floor, 111, 0.65);
-  drawF(d.sheet, frame, x - 14, floor - 28 - bounce, scale, side < 0, { rim: true });
+  const sticks = [-1, 1].map((side, i) => {
+    const stroke = specialStroke(s, 2, i ? 0.18 : 0.7);
+    const crash = i === 1 ? accent : (s.beat & 3) === 3;
+    const tx = x + side * (crash ? 90 : 39);
+    const ty = floor - (crash ? 111 : 82);
+    const hit = clamp((stroke + 1) / 2, 0, 1);
+    return { side, hit, crash, tx, ty,
+      tip: [tx + side * (1 - hit) * 13, ty - (1 - hit) * (crash ? 68 : 53)],
+      wrist: [tx - side * (27 + (1 - hit) * 14), ty - 17 - (1 - hit) * 32],
+    };
+  });
+  shadow(x, floor, 113, 0.65);
+  ctx.save(); ctx.translate(bodyX, bodyY); ctx.rotate(swing * 0.014);
+  drawSpecialBody('ricky', scale); ctx.restore();
+  for (const stick of sticks) {
+    const { side, wrist } = stick;
+    drawSpecialLimb('ricky', [bodyX + side * 18, bodyY - 117],
+      [bodyX + side * 33, bodyY - 91 - (1 - stick.hit) * 14], wrist, scale);
+  }
+
   ctx.save(); ctx.translate(x, floor);
   ctx.strokeStyle = '#ccc'; ctx.lineWidth = 3;
   for (const [i, cx] of cymbals.entries()) {
     const cy = i === 0 ? -105 : -113;
+    const wobble = sticks[i].crash ? Math.sin((s.t - s.voiceAt) * 109) * s.pulse * 0.24 : 0.04;
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, -1);
     ctx.moveTo(cx - 16, 0); ctx.lineTo(cx, -16); ctx.lineTo(cx + 16, 0); ctx.stroke();
-    ctx.fillStyle = '#afafaf'; ctx.beginPath();
-    ctx.ellipse(cx, cy, 33, 5, (i === 0 ? -1 : 1) * s.pulse * 0.16, 0, Math.PI * 2);
-    ctx.fill(); ctx.strokeStyle = '#3c3c3c'; ctx.stroke(); ctx.strokeStyle = '#ccc';
+    ctx.fillStyle = '#aeaeae'; ctx.beginPath(); ctx.ellipse(cx, cy, 33, 5, wobble, 0, Math.PI * 2);
+    ctx.fill(); ctx.strokeStyle = '#444'; ctx.stroke(); ctx.strokeStyle = '#ccc';
   }
   for (const [tx, ty, tw] of [[-61, -76, 43], [-19, -90, 49], [23, -86, 48], [68, -66, 46]]) {
     ctx.fillStyle = '#3b3b3b'; ctx.fillRect(tx - tw / 2, ty, tw, 31);
@@ -2559,81 +2667,97 @@ function drawSpecialDrums(x, floor, s) {
     ctx.fillStyle = '#bebebe'; ctx.beginPath(); ctx.ellipse(tx, ty, tw / 2, 6, 0, 0, Math.PI * 2); ctx.fill();
   }
   ctx.fillStyle = '#101010'; ctx.strokeStyle = '#c5c5c5'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(3, -39, 39 + bounce * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(3, -39, 39 + bounce * 0.21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   const logo = IMG.logo_rumor;
-  if (logo) ctx.drawImage(logo, -28, -48, 62, 62 * logo.height / logo.width);
+  if (logo) ctx.drawImage(logo, -29, -48, 64, 64 * logo.height / logo.width);
   ctx.restore();
 
-  const [, , , , ax, ay] = sheetFrame(d.sheet, frame);
-  const hand = (frame === d.punch ? FRAMES.ricky.fists : FRAMES.ricky.hands)[frame];
-  if (hand) {
-    const hx = x - 14 + side * (hand[0] - ax) * scale, hy = floor - 28 - bounce + (hand[1] - ay) * scale;
-    ctx.save(); ctx.strokeStyle = '#ddd'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(hx - side * 7, hy - 8);
-    ctx.lineTo(hx + side * 44, hy + (s.pulse > 0.5 ? 19 : -25));
-    ctx.moveTo(x - 14 - side * 21, floor - 115);
-    ctx.lineTo(x - 14 - side * 49, floor - 135 + bounce * 5); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.lineCap = 'round';
+  for (const { side, hit, tx, ty, wrist, tip } of sticks) {
+    ctx.strokeStyle = '#181818'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(...wrist); ctx.lineTo(...tip); ctx.stroke();
+    ctx.strokeStyle = '#eee'; ctx.lineWidth = 2.7; ctx.stroke();
+    if (hit > 0.76) {
+      const length = 10 + hit * 11;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(tx - 5, ty - 6); ctx.lineTo(tx - side * length, ty - length);
+      ctx.moveTo(tx + 5, ty - 6); ctx.lineTo(tx + side * length, ty - length - 4);
+      ctx.moveTo(tx, ty - 9); ctx.lineTo(tx, ty - length - 8); ctx.stroke();
+    }
   }
+  ctx.restore();
 }
 
-function drawSpecialMic(x, floor, s) {
-  const micX = x + 52, mouth = floor - 195;
-  ctx.save(); ctx.strokeStyle = '#b6b6b6'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(micX + 24, floor); ctx.lineTo(micX + 24, mouth + 23); ctx.lineTo(micX, mouth);
-  ctx.moveTo(micX + 3, floor + 2); ctx.lineTo(micX + 46, floor + 2); ctx.stroke();
-  ctx.strokeStyle = '#151515'; ctx.lineWidth = 8;
-  ctx.beginPath(); ctx.moveTo(micX + 18, mouth + 5); ctx.lineTo(micX, mouth); ctx.stroke();
-  ctx.fillStyle = '#e0e0e0'; ctx.beginPath(); ctx.ellipse(micX, mouth, 7, 6, 0.2, 0, Math.PI * 2); ctx.fill();
+function drawSpecialMic(voice, floor, s) {
+  const micX = voice.x + 11, mouth = voice.y;
   const breath = s.t - s.voiceAt, opacity = ctx.globalAlpha;
-  ctx.translate(micX + 12, mouth - 5); ctx.rotate(-0.35);
-  ctx.lineJoin = 'bevel'; ctx.strokeStyle = '#eee';
+  ctx.save(); ctx.strokeStyle = '#888'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(W / 2 + 88, floor); ctx.lineTo(W / 2 + 88, mouth + 27); ctx.lineTo(micX, mouth);
+  ctx.moveTo(W / 2 + 63, floor + 2); ctx.lineTo(W / 2 + 107, floor + 2); ctx.stroke();
+  ctx.strokeStyle = '#121212'; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(micX + 18, mouth + 6); ctx.lineTo(micX, mouth); ctx.stroke();
+  ctx.fillStyle = '#d0d0d0'; ctx.beginPath(); ctx.ellipse(micX, mouth, 7, 6, 0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#737373'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(micX - 4, mouth - 2); ctx.lineTo(micX + 5, mouth - 1);
+  ctx.moveTo(micX - 4, mouth + 1); ctx.lineTo(micX + 5, mouth + 2); ctx.stroke();
+
+  ctx.translate(micX + 11, mouth - 3); ctx.rotate(-0.48);
+  ctx.lineJoin = 'miter'; ctx.strokeStyle = '#fff';
   for (let i = 0; i < 3; i++) {
-    const p = (breath - i * 0.056) / 0.34;
-    if (p < 0 || p >= 1) continue;
-    const distance = 19 + p * 157, spread = 11 + p * 44;
-    ctx.globalAlpha = opacity * (1 - p) * 0.92;
-    ctx.lineWidth = 4 - p * 2;
-    ctx.beginPath(); ctx.moveTo(distance - 9, -spread);
-    ctx.lineTo(distance + 7, -spread * 0.43); ctx.lineTo(distance + 1, -1);
-    ctx.lineTo(distance + 13, spread * 0.44); ctx.lineTo(distance - 4, spread); ctx.stroke();
+    const phase = (breath - i * 0.042) / 0.39;
+    if (phase < 0 || phase >= 1) continue;
+    const distance = 17 + phase * 185, spread = 9 + phase * 61;
+    ctx.globalAlpha = opacity * (1 - phase) * 0.96;
+    ctx.lineWidth = 5 - phase * 3.2;
+    ctx.beginPath(); ctx.moveTo(distance - 23, -spread * 0.9);
+    ctx.lineTo(distance - 2, -spread * 0.61); ctx.lineTo(distance - 8, -spread * 0.23);
+    ctx.lineTo(distance + 18, -1); ctx.lineTo(distance + 2, spread * 0.24);
+    ctx.lineTo(distance + 7, spread * 0.52); ctx.lineTo(distance - 16, spread); ctx.stroke();
   }
-  ctx.lineWidth = 2; ctx.globalAlpha = opacity * s.pulse * 0.75;
-  for (const angle of [-0.31, 0, 0.27]) {
-    ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(57 + s.pulse * 21, angle * 95); ctx.stroke();
+  const bark = clamp(1 - breath * 3.7, 0, 1);
+  ctx.fillStyle = '#f7f7f7'; ctx.globalAlpha = opacity * bark * 0.81;
+  for (const [i, y] of [-22, -12, 0, 11, 23].entries()) {
+    const length = (66 - Math.abs(i - 2) * 12) * bark;
+    ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(22 + length, y - 1);
+    ctx.lineTo(31 + length * 0.74, y + 2.1); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
 }
 
 function drawSpecialWaves(center, floor, s) {
-  const age = s.t - s.hitAt, opening = clamp(1 - s.t / 0.34, 0, 1);
-  ctx.save(); ctx.strokeStyle = '#fafafa'; ctx.lineJoin = 'bevel';
+  const age = s.t - s.hitAt, opening = clamp(1 - s.t / 0.29, 0, 1), opacity = ctx.globalAlpha;
+  ctx.save(); ctx.lineJoin = 'bevel';
   for (const face of [-1, 1]) {
-    ctx.translate(center, floor); ctx.scale(face, 1);
+    ctx.save(); ctx.translate(center, floor); ctx.scale(face, 1);
     if (opening > 0) {
-      ctx.globalAlpha = opening * 0.77; ctx.lineWidth = 2.5;
+      ctx.globalAlpha = opacity * opening * 0.78; ctx.fillStyle = '#eee';
       for (let i = 0; i < 8; i++) {
-        const angle = -1.22 + i * 0.19, inner = 184 + i * 13, outer = inner + 205;
-        ctx.beginPath(); ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner - 95);
-        ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer - 95); ctx.stroke();
+        const angle = -1.23 + i * 0.19, radius = 178 + i * 12, outer = radius + 215;
+        ctx.beginPath(); ctx.moveTo(Math.cos(angle) * radius, Math.sin(angle) * radius - 91);
+        ctx.lineTo(Math.cos(angle - 0.014) * outer, Math.sin(angle - 0.014) * outer - 91);
+        ctx.lineTo(Math.cos(angle + 0.027) * (outer + 35), Math.sin(angle + 0.027) * (outer + 35) - 91); ctx.fill();
       }
     }
     for (let i = 0; i < 3; i++) {
-      const p = (age - i * 0.077) / 0.49;
-      if (p < 0 || p >= 1) continue;
-      const x = 440 + p * 316, spread = 57 + p * 132;
-      ctx.globalAlpha = (1 - p) * 0.88;
-      ctx.lineWidth = 10 - p * 6;
-      ctx.beginPath(); ctx.moveTo(x - 30, -108 - spread);
-      ctx.lineTo(x + 15, -152 - p * 47); ctx.lineTo(x + 30, -130);
-      ctx.lineTo(x + 54, -103); ctx.lineTo(x + 25, -76);
-      ctx.lineTo(x + 10, -48 + p * 48); ctx.lineTo(x - 25, -104 + spread); ctx.stroke();
-      ctx.globalAlpha *= 0.38; ctx.lineWidth = 2;
-      for (const sign of [-1, 1]) {
-        ctx.beginPath(); ctx.moveTo(x - 77, -107 + sign * spread * 0.84);
-        ctx.lineTo(x + 68, -107 + sign * spread * 1.26); ctx.stroke();
+      const f = (age - i * 0.078) / 0.53;
+      if (f < 0 || f >= 1) continue;
+      const x = 425 + f * 315, spread = 45 + f * 135;
+      ctx.strokeStyle = '#ededed'; ctx.globalAlpha = opacity * (1 - f) * 0.72;
+      ctx.lineWidth = 7 - f * 3;
+      // Franjas curvas y abiertas: salen del cono y se ensanchan hacia los rivales.
+      for (const [j, from, to] of [[0, -1.23, -0.57], [1, -0.5, 0.46], [2, 0.52, 1.24]]) {
+        ctx.beginPath();
+        const centerX = x - 41 - j * 7;
+        ctx.ellipse(centerX, -106, 47 + f * 55, spread, 0, from, to); ctx.stroke();
+      }
+      ctx.globalAlpha *= 0.38; ctx.lineWidth = 1.8;
+      for (const y of [-0.83, -0.56, 0.28, 0.61, 0.86]) {
+        ctx.beginPath(); ctx.moveTo(x - 42, -106 + y * spread * 0.71);
+        ctx.lineTo(x + 63, -106 + y * spread * 1.25); ctx.stroke();
       }
     }
-    ctx.scale(face, 1); ctx.translate(-center, -floor);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -2652,8 +2776,8 @@ function drawSpecial() {
   drawSpecialDrums(center + 153, back, s);
   drawSpecialGuitarist('erik', center - 289, front - 20, 205, 1, s, 1.9);
   drawSpecialGuitarist('rey', center + 319, front - 12, 205, -1, s, 3.1);
-  drawSpecialGuitarist('grillo', center, front + 5, 231, 1, s, 0);
-  drawSpecialMic(center, front + 5, s);
+  const voice = drawSpecialGuitarist('grillo', center, front + 5, 231, 1, s, 0);
+  drawSpecialMic(voice, front + 5, s);
   const bannerY = touch ? 214 : 157, bannerH = touch ? 45 : 65;
   ctx.fillStyle = 'rgba(0,0,0,0.84)'; ctx.fillRect(-VX, bannerY, W + VX * 2, bannerH);
   ctx.fillStyle = '#eee'; ctx.fillRect(-VX, bannerY, W + VX * 2, 3);
