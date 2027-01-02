@@ -1756,7 +1756,7 @@ function updateItems(dt) {
 function startSpecial() {
   P.meter = 0; P.state = 'special'; P.atk = null; P.inv = 99;
   const cx = G.cam + W / 2;
-  G.special = { t: 0, beat: -1, b0: Music.beatIndex(), cx, pulse: 1, hitAt: 0, voiceAt: 0, bolts: specialTargets(cx) };
+  G.special = { t: 0, beat: -1, b0: Music.beatIndex(), cx, pulse: 1, hitAt: 0, voiceAt: 0, bolts: [] };
   G.specialsUsed = (G.specialsUsed || 0) + 1;
   G.flash = 0.15; G.shake = Math.max(G.shake, 11);
   Sfx.crash(); Sfx.boom(P.x);
@@ -2663,18 +2663,21 @@ function drawSpecialArmPiece(piece, x, y, angle, scale, length) {
 }
 
 function drawSpecialLimb(id, side, shoulder, hand, scale, bend, handAngle) {
-  const [upper, lower, grip] = specialArmArt(id, side);
+  const pieces = specialArmArt(id, side);
+  const [upper, lower] = pieces;
+  const a = Math.max(36, upper.length) * scale, b = Math.max(32, lower.length) * scale;
+  const reach = Math.max(1, (Math.hypot(hand[0] - shoulder[0], hand[1] - shoulder[1]) + 3 * scale) / (a + b));
+  const elbow = specialElbow(shoulder, hand, a * reach, b * reach, bend);
+  drawSpecialArmPose(pieces, shoulder, elbow, hand, scale, handAngle);
+}
+
+function specialElbow(shoulder, hand, upper, lower, bend) {
   const dx = hand[0] - shoulder[0], dy = hand[1] - shoulder[1];
   const distance = Math.max(0.001, Math.hypot(dx, dy));
   const ux = dx / distance, uy = dy / distance;
-
-  // Cada vínculo conserva su grosor. Solo se estira levemente al alcanzar notas lejanas.
-  const a = Math.max(36, upper.length) * scale, b = Math.max(32, lower.length) * scale;
-  const reach = Math.max(1, (distance + 3 * scale) / (a + b));
-  const along = clamp((distance * distance + (a * a - b * b) * reach * reach) / (2 * distance), -a * reach, a * reach);
-  const out = Math.sqrt(Math.max(0, (a * reach) ** 2 - along ** 2)) * bend;
-  const ex = shoulder[0] + along * ux - out * uy, ey = shoulder[1] + along * uy + out * ux;
-  drawSpecialArmPose([upper, lower, grip], shoulder, [ex, ey], hand, scale, handAngle);
+  const along = clamp((distance ** 2 + upper ** 2 - lower ** 2) / (2 * distance), -upper, upper);
+  const out = Math.sqrt(Math.max(0, upper ** 2 - along ** 2)) * bend;
+  return [shoulder[0] + along * ux - out * uy, shoulder[1] + along * uy + out * ux];
 }
 
 function drawSpecialArmPose([upper, lower, grip], shoulder, elbow, hand, scale, handAngle) {
@@ -2701,6 +2704,7 @@ function specialStroke(s, shift = 0) {
 
 function drawSpecialGuitarist(id, x, floor, height, s, offset) {
   const d = PLAYERS[id], lead = id === 'grillo', bass = id === 'rey';
+  const opacity = ctx.globalAlpha;
   const scale = height / frameH(d.sheet, d.idle);
   const stance = Math.sin(s.t * 12.5 * SPECIAL_MOTION_RATE + offset);
   const stroke = specialStroke(s, lead ? 0 : bass ? 0.31 : 0.11);
@@ -2744,7 +2748,7 @@ function drawSpecialGuitarist(id, x, floor, height, s, offset) {
     const [nx, ny] = SPECIAL_RIG.grillo.neck;
     const mouthX = nx * scale, mouthY = ny * scale;
     const shout = clamp(1 - (s.t - s.voiceAt) * 3.1, 0, 1);
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = opacity;
     ctx.fillStyle = '#101010'; ctx.beginPath();
     ctx.ellipse(mouthX, mouthY + 2, 4.6 * scale, (2.5 + shout * 3.1) * scale, -0.21, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1.25 * scale;
@@ -2836,49 +2840,53 @@ function drawSpecialDrums(x, floor, s) {
   const scale = 160 / frameH('ricky', PLAYERS.ricky.idle);
   const width = 304, height = width * 2 / 3;
   const top = floor - height;
-  const lean = Math.sin(s.t * 7.5 * SPECIAL_MOTION_RATE);
-  const bodyX = x - 10 + lean * 5, bodyY = floor - 64 + s.pulse * 3;
-  const turn = lean * 0.034;
-  const sticks = [-1, 1].map((side, i) => {
-    const phase = specialStrokePhase(s, i ? 0.22 : 0.68);
-    const crash = i === 1 ? (s.beat & 1) === 0 : (s.beat & 3) === 3;
-    const tx = x + width * (crash ? (i ? 0.31 : -0.294) : (i ? 0.105 : -0.086));
-    const ty = top + height * (crash ? (i ? 0.224 : 0.12) : 0.245);
-    const drive = phase < 0.26 ? (phase / 0.26) ** 2 : (1 - (phase - 0.26) / 0.74) ** 2.2;
-    const shaft = crash ? 47 : 39, hitAngle = crash ? 0.29 : 0.69;
-    const tipAngle = lerp(-0.91, hitAngle, drive);
-    const wrist = [tx - side * (shaft * Math.cos(hitAngle) * 0.86 + (1 - drive) * 8),
-      ty - shaft * Math.sin(hitAngle) - (1 - drive) * 12];
-    const tip = drive > 0.96 ? [tx, ty] :
-      [wrist[0] + side * Math.cos(tipAngle) * shaft * 0.86, wrist[1] + Math.sin(tipAngle) * shaft];
-    return { side, drive, tx, ty, wrist, tip };
-  });
+  const { base } = specialBodyArt('ricky');
+  // El giro parte del pecho. El asiento y las piernas quedan detrás del kit.
+  const torsoRock = Math.sin(s.t * 5.5) * (0.025 + s.pulse * 0.022);
+  const torsoX = x + Math.sin(s.t * 5.5) * 2;
+  const torsoY = top + 35 + s.pulse * 3;
   shadow(x, floor, 129, 0.57);
-  ctx.save(); ctx.translate(bodyX, bodyY); ctx.rotate(turn);
-  drawSpecialBody('ricky', scale); ctx.restore();
+  ctx.save(); ctx.translate(torsoX, torsoY); ctx.rotate(torsoRock);
+  ctx.beginPath(); ctx.rect(-90, -100, 180, 158); ctx.clip();
+  ctx.drawImage(base, -86 * scale, -54 * scale, base.width * scale, base.height * scale);
+  ctx.restore();
   drawSpecialKit(x, floor, width, height);
-  for (const { side, drive, wrist, tip } of sticks) {
-    const sx = side * 18, sy = -113;
-    const shoulder = [bodyX + sx * Math.cos(turn) - sy * Math.sin(turn), bodyY + sx * Math.sin(turn) + sy * Math.cos(turn)];
-    // Desde el asiento, el hombro se mueve poco y el codo queda por debajo al levantar la muñeca.
-    const elbow = [lerp(shoulder[0], wrist[0], 0.42) + side * (12 + 5 * drive),
-      Math.max(shoulder[1] + 21, lerp(shoulder[1], wrist[1], 0.48) + 22 - drive * 6)];
-    drawSpecialArmPose(specialArmArt('ricky', side < 0 ? 'near' : 'far'), shoulder, elbow, wrist, scale,
-      Math.atan2(tip[1] - wrist[1], tip[0] - wrist[0]) + side * 0.20);
-  }
   ctx.save(); ctx.lineCap = 'round';
-  for (const { side, drive, tx, ty, wrist, tip } of sticks) {
-    const angle = Math.atan2(tip[1] - wrist[1], tip[0] - wrist[0]);
+  for (const side of [-1, 1]) {
+    const near = side < 0;
+    const beat = s.t / BEAT * SPECIAL_MOTION_RATE + (near ? 0.58 : 0.12);
+    const phase = beat % 1;
+    const count = Math.floor(beat) % 4;
+    const move = clamp((phase - 0.55) / 0.45, 0, 1);
+    const accent = lerp(Number(count === 2), Number(count === 1), move ** 2 * (3 - 2 * move));
+    // Cada mano sigue un pulso estable: descarga, rebote corto y vuelta arriba.
+    const drop = phase < 0.23 ? (phase / 0.23) ** 2.8 : (1 - (phase - 0.23) / 0.77) ** 2.7;
+    const targetX = x + width * (near ? lerp(-0.235, -0.24, accent) : lerp(0.235, 0.31, accent));
+    const targetY = top + height * (near ? lerp(0.192, 0.12, accent) : lerp(0.36, 0.23, accent));
+    const shaft = 37, contact = lerp(0.86, near ? 0.34 : 0.68, accent);
+    const angle = lerp(-1.12, contact, drop);
+    const shoulderX = (near ? -24 : 18) * scale, shoulderY = (near ? 4 : 2) * scale;
+    const shoulder = [torsoX + shoulderX * Math.cos(torsoRock) - shoulderY * Math.sin(torsoRock),
+      torsoY + shoulderX * Math.sin(torsoRock) + shoulderY * Math.cos(torsoRock)];
+    const wx = targetX - side * (shaft * Math.cos(contact) + (1 - drop) * 5);
+    const wy = targetY - shaft * Math.sin(contact) - (1 - drop) * 10;
+    const reach = Math.hypot(wx - shoulder[0], wy - shoulder[1]);
+    const bounded = Math.min(1, 59 / Math.max(1, reach));
+    const wrist = [lerp(shoulder[0], wx, bounded), lerp(shoulder[1], wy, bounded)];
+    const elbow = specialElbow(shoulder, wrist, 31, 30, side);
+    const vx = side * Math.cos(angle), vy = Math.sin(angle);
+    const tip = [wrist[0] + vx * shaft, wrist[1] + vy * shaft];
+    const gripAngle = Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]);
+    drawSpecialArmPose(specialArmArt('ricky', near ? 'near' : 'far'), shoulder, elbow, wrist, scale, gripAngle);
     ctx.strokeStyle = '#171717'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(wrist[0] - Math.cos(angle) * 5, wrist[1] - Math.sin(angle) * 5);
+    ctx.beginPath(); ctx.moveTo(wrist[0] - vx * 7, wrist[1] - vy * 7);
     ctx.lineTo(...tip); ctx.stroke();
     ctx.strokeStyle = '#dedede'; ctx.lineWidth = 2; ctx.stroke();
-    if (drive > 0.8) {
-      const length = 10 + drive * 9;
+    if (phase >= 0.22 && phase < 0.31) {
+      const length = 14 * (1 - (phase - 0.22) / 0.09);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(tx - 4, ty - 3); ctx.lineTo(tx - side * length, ty - length);
-      ctx.moveTo(tx + 5, ty - 3); ctx.lineTo(tx + side * length, ty - length - 4);
-      ctx.moveTo(tx, ty - 7); ctx.lineTo(tx, ty - length - 7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(targetX - 4, targetY - 2); ctx.lineTo(targetX - length, targetY - length * 0.6);
+      ctx.moveTo(targetX + 4, targetY - 2); ctx.lineTo(targetX + length, targetY - length * 0.6); ctx.stroke();
     }
   }
   ctx.restore();
@@ -2921,7 +2929,7 @@ function drawSpecialMic(voice, floor, s) {
 }
 
 function drawSpecialWaves(center, floor, s) {
-  const age = s.t - s.hitAt, opening = clamp(1 - s.t / 0.29, 0, 1), opacity = ctx.globalAlpha;
+  const age = s.t - s.hitAt, opening = clamp(1 - Math.abs(s.t - 0.24) / 0.13, 0, 1), opacity = ctx.globalAlpha;
   ctx.save(); ctx.lineJoin = 'bevel';
   for (const face of [-1, 1]) {
     ctx.save(); ctx.translate(center, floor); ctx.scale(face, 1);
@@ -2936,7 +2944,7 @@ function drawSpecialWaves(center, floor, s) {
     }
     for (let i = 0; i < 3; i++) {
       const f = (age - i * 0.078) / 0.53;
-      if (f < 0 || f >= 1) continue;
+      if (s.beat < 0 || f < 0 || f >= 1) continue;
       const x = 425 + f * 315, spread = 45 + f * 135;
       ctx.strokeStyle = '#ededed'; ctx.globalAlpha = opacity * (1 - f) * 0.72;
       ctx.lineWidth = 7 - f * 3;
@@ -2959,27 +2967,34 @@ function drawSpecialWaves(center, floor, s) {
 
 function drawSpecialLightning(s, ox, lift) {
   const age = s.t - s.hitAt;
-  if (age >= 0.33 || !s.bolts.length) return;
-  const strength = 1 - age / 0.33;
+  if (age >= 0.36 || !s.bolts.length) return;
+  const strength = 1 - age / 0.36;
   ctx.save(); ctx.lineJoin = 'bevel'; ctx.lineCap = 'round';
   for (const [index, bolt] of s.bolts.entries()) {
     const { x, y, side } = bolt;
     const endX = x - ox, endY = y - lift;
     if (endX < -VX - 30 || endX > W + VX + 30) continue;
-    const startX = W / 2 + side * 434, startY = 506 - lift * 0.78;
+    const startX = endX - side * (38 + (index % 3) * 14), startY = -15;
     const dx = endX - startX, dy = endY - startY;
     const distance = Math.hypot(dx, dy) || 1, nx = -dy / distance, ny = dx / distance;
     const phase = Math.floor(age * 38);
     ctx.beginPath(); ctx.moveTo(startX, startY);
-    for (let j = 1; j < 9; j++) {
-      const u = j / 9;
+    let forkX, forkY;
+    for (let j = 1; j < 12; j++) {
+      const u = j / 12;
       const noise = Math.sin(j * 5.7 + index * 1.8 + phase * 2.2);
       const jitter = Math.sin(u * Math.PI) * noise * (12 + strength * 17);
-      ctx.lineTo(startX + dx * u + nx * jitter, startY + dy * u + ny * jitter);
+      const px = startX + dx * u + nx * jitter, py = startY + dy * u + ny * jitter;
+      ctx.lineTo(px, py);
+      if (j === 4 + index % 3) { forkX = px; forkY = py; }
     }
     ctx.lineTo(endX, endY);
     ctx.globalAlpha = strength * 0.55; ctx.strokeStyle = '#a4a4a4'; ctx.lineWidth = 10; ctx.stroke();
     ctx.globalAlpha = strength * 0.98; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.4; ctx.stroke();
+    ctx.globalAlpha = strength * 0.64; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.moveTo(forkX, forkY); ctx.lineTo(forkX + side * 38, forkY + 37);
+    ctx.lineTo(forkX + side * 28, forkY + 61); ctx.lineTo(forkX + side * 53, forkY + 102); ctx.stroke();
+    ctx.globalAlpha = strength * 0.98;
     ctx.beginPath();
     for (let i = 0; i < 5; i++) {
       const angle = i * Math.PI * 0.4 + index;
@@ -2993,13 +3008,36 @@ function drawSpecialLightning(s, ox, lift) {
 }
 
 function drawSpecial(ox = G.cam) {
-  const s = G.special, fade = clamp(s.t * 7, 0, 1);
+  const s = G.special;
   const center = W / 2, lift = raise(), touch = Boolean(lift);
   const front = 647 - lift, back = front - 84 + lift * 0.23;
+  const entrance = clamp((s.t - 0.045) / 0.31, 0, 1);
+  const reveal = 1 - (1 - entrance) ** 3;
+  const blackout = clamp(s.t * 18, 0, 1);
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,' + fade * 0.49 + ')'; ctx.fillRect(-VX, 0, W + VX * 2, H);
+  ctx.fillStyle = 'rgba(0,0,0,' + blackout * (0.5 + (1 - reveal) * 0.25) + ')';
+  ctx.fillRect(-VX, 0, W + VX * 2, H);
   Fire.draw('ui', 0, false);
-  ctx.globalAlpha = fade;
+  // Los focos se abren desde el centro y dejan ver la banda al primer golpe.
+  for (const side of [-1, 1]) {
+    const origin = center + side * 176;
+    const landing = center + side * lerp(55, 330, reveal);
+    const spread = 75 + reveal * 125;
+    const beam = ctx.createLinearGradient(0, 32, 0, front);
+    beam.addColorStop(0, 'rgba(255,255,255,0)');
+    beam.addColorStop(0.55, 'rgba(255,255,255,0.26)');
+    beam.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = blackout * (0.28 + Math.sin(entrance * Math.PI) * 0.64);
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(origin, 28); ctx.lineTo(landing - spread, front + 7);
+    ctx.lineTo(landing + spread, front + 7); ctx.closePath(); ctx.fill();
+  }
+  ctx.save();
+  const stageWidth = lerp(75, W + VX * 2, reveal);
+  ctx.beginPath(); ctx.rect(center - stageWidth / 2, 0, stageWidth, H); ctx.clip();
+  ctx.globalAlpha = reveal;
+  const rise = (1 - reveal) * 24;
+  ctx.translate(0, rise);
   drawSpecialStack(center - 455, back + 51, s);
   drawSpecialStack(center + 455, back + 51, s);
   drawSpecialWaves(center, front, s);
@@ -3008,12 +3046,15 @@ function drawSpecial(ox = G.cam) {
   drawSpecialGuitarist('rey', center + 278, front - 12, 205, s, 3.1);
   const voice = drawSpecialGuitarist('grillo', center, front + 5, 231, s, 0);
   drawSpecialMic(voice, front + 5, s);
-  drawSpecialLightning(s, ox, lift);
-  const bannerY = touch ? 214 : 157, bannerH = touch ? 45 : 65;
+  ctx.restore();
+  const bannerY = (touch ? 214 : 157) - (1 - reveal) * 65, bannerH = touch ? 45 : 65;
+  ctx.globalAlpha = reveal;
   ctx.fillStyle = 'rgba(0,0,0,0.84)'; ctx.fillRect(-VX, bannerY, W + VX * 2, bannerH);
   ctx.fillStyle = '#eee'; ctx.fillRect(-VX, bannerY, W + VX * 2, 3);
   ctx.fillRect(-VX, bannerY + bannerH - 3, W + VX * 2, 3);
   text('¡RUMOR EN VIVO!', center, bannerY + bannerH / 2 + 2, touch ? 33 : 46, '#fff', 'center', 7, POW_FONT);
+  ctx.globalAlpha = 1;
+  drawSpecialLightning(s, ox, lift);
   ctx.restore();
 }
 // --- presentación del poder de un jefe ---
