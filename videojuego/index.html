@@ -1755,13 +1755,23 @@ function updateItems(dt) {
 // ---------------------------------------------------------------------
 function startSpecial() {
   P.meter = 0; P.state = 'special'; P.atk = null; P.inv = 99;
-  G.special = { t: 0, beat: -1, b0: Music.beatIndex(), cx: G.cam + W / 2, pulse: 1, hitAt: 0, voiceAt: 0 };
+  const cx = G.cam + W / 2;
+  G.special = { t: 0, beat: -1, b0: Music.beatIndex(), cx, pulse: 1, hitAt: 0, voiceAt: 0, bolts: specialTargets(cx) };
   G.specialsUsed = (G.specialsUsed || 0) + 1;
   G.flash = 0.15; G.shake = Math.max(G.shake, 11);
   Sfx.crash(); Sfx.boom(P.x);
   buzz(120, 1);
 }
 const SPECIAL_BEATS = 8;
+function specialTargets(center) {
+  return E.filter(e => e.state !== 'enter' && e.hittable()).map(e => ({
+    enemy: e,
+    x: e.x,
+    y: e.y - e.z - e.d.h * depthS(e.y) * 0.48,
+    side: sign(e.x - center),
+  }));
+}
+
 function updateSpecial(dt) {
   const s = G.special; s.t += dt;
   s.pulse = Math.max(0, s.pulse - dt * 4);
@@ -1777,7 +1787,10 @@ function updateSpecial(dt) {
       G.shake = Math.max(G.shake, 15); Sfx.kick({ verb: 0.16 });
       if (bi % 4 === 0) Sfx.crash({ verb: 0.12 });
       FX.spr(FXF.ring[0], s.cx, 650, 1.2, 0.5, { rot: 0, sy: 0.3, grow: 2.2 });
-      for (const e of E) if (e.hittable() && e.state !== 'enter') hitEnemy(e, { dmg: e.d.boss ? 16 : 11, kb: 120, special: true, heavy: true }, sign(e.x - s.cx) || 1);
+      s.bolts = specialTargets(s.cx);
+      for (const { enemy, side } of s.bolts) {
+        hitEnemy(enemy, { dmg: enemy.d.boss ? 16 : 11, kb: 120, special: true, heavy: true }, side);
+      }
     } else Sfx.snare({ verb: 0.1 });
   }
   // se puede cortar antes (desde el segundo especial de la etapa) apretando de nuevo
@@ -2661,9 +2674,15 @@ function drawSpecialLimb(id, side, shoulder, hand, scale, bend, handAngle) {
   const along = clamp((distance * distance + (a * a - b * b) * reach * reach) / (2 * distance), -a * reach, a * reach);
   const out = Math.sqrt(Math.max(0, (a * reach) ** 2 - along ** 2)) * bend;
   const ex = shoulder[0] + along * ux - out * uy, ey = shoulder[1] + along * uy + out * ux;
-  const foreAngle = Math.atan2(hand[1] - ey, hand[0] - ex);
-  drawSpecialArmPiece(upper, ...shoulder, Math.atan2(ey - shoulder[1], ex - shoulder[0]), scale, a * reach);
-  drawSpecialArmPiece(lower, ex, ey, foreAngle, scale, Math.hypot(hand[0] - ex, hand[1] - ey));
+  drawSpecialArmPose([upper, lower, grip], shoulder, [ex, ey], hand, scale, handAngle);
+}
+
+function drawSpecialArmPose([upper, lower, grip], shoulder, elbow, hand, scale, handAngle) {
+  const ax = elbow[0] - shoulder[0], ay = elbow[1] - shoulder[1];
+  const fx = hand[0] - elbow[0], fy = hand[1] - elbow[1];
+  const foreAngle = Math.atan2(fy, fx);
+  drawSpecialArmPiece(upper, ...shoulder, Math.atan2(ay, ax), scale, Math.hypot(ax, ay));
+  drawSpecialArmPiece(lower, ...elbow, foreAngle, scale, Math.hypot(fx, fy));
   drawSpecialArmPiece(grip, ...hand, handAngle ?? foreAngle, scale, grip.length * scale);
 }
 
@@ -2751,6 +2770,19 @@ function specialAmpGrille() {
   return specialGrille;
 }
 
+function drawMarshall(size, y) {
+  const brand = IMG.specialMarshall;
+  if (!brand) {
+    ctx.fillStyle = '#eee'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = "italic bold 16px Georgia, serif"; ctx.fillText('Marshall', 0, y);
+    return;
+  }
+  const h = size * 102 / 377;
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(brand, 49, 172, 377, 102, -size / 2, y - h / 2, size, h);
+  ctx.restore();
+}
+
 function drawSpecialStack(x, floor, s) {
   const face = x < W / 2 ? -1 : 1;
   const thump = Math.max(0, 1 - (s.t - s.hitAt) * 6);
@@ -2766,14 +2798,13 @@ function drawSpecialStack(x, floor, s) {
   ctx.fillStyle = specialAmpGrille(); ctx.fillRect(-56, -152, 112, 142);
   ctx.strokeStyle = '#b7b7b7'; ctx.lineWidth = 1.7; ctx.strokeRect(-56, -152, 112, 142);
   ctx.fillStyle = 'rgba(210,210,210,' + thump * 0.08 + ')'; ctx.fillRect(-55, -151, 110, 140);
-  ctx.fillStyle = '#eee'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = "italic bold 18px 'Brush Script MT', Georgia, serif"; ctx.fillText('Marshall', 0, -82);
+  drawMarshall(81, -81);
 
   ctx.fillStyle = '#515151'; ctx.strokeStyle = '#151515'; ctx.lineWidth = 3; ctx.beginPath();
   ctx.moveTo(-62, -215); ctx.lineTo(-48, -224); ctx.lineTo(77, -224); ctx.lineTo(77, -175);
   ctx.lineTo(62, -164); ctx.lineTo(-62, -164); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#191919'; ctx.strokeStyle = '#aaa'; ctx.fillRect(-62, -215, 124, 51); ctx.strokeRect(-62, -215, 124, 51);
-  ctx.fillStyle = '#ececec'; ctx.font = "italic bold 16px 'Brush Script MT', Georgia, serif"; ctx.fillText('Marshall', 0, -199);
+  drawMarshall(72, -199);
   ctx.fillStyle = '#a7a7a7'; ctx.fillRect(-54, -184, 108, 14);
   for (let i = 0; i < 9; i++) {
     ctx.beginPath(); ctx.arc(-45 + i * 10.8, -177, i === 0 ? 2.3 : 3.1, 0, Math.PI * 2);
@@ -2785,72 +2816,69 @@ function drawSpecialStack(x, floor, s) {
   ctx.restore();
 }
 
+function drawSpecialKit(x, floor, width, height) {
+  const kit = IMG.specialKit, logo = IMG.logo_rumor;
+  if (kit) ctx.drawImage(kit, x - width / 2, floor - height, width, height);
+  else {
+    ctx.fillStyle = '#151515'; ctx.strokeStyle = '#bdbdbd'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x - 9, floor - 55, 45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    for (const [dx, dy] of [[-35, -151], [27, -151], [85, -126]]) {
+      ctx.fillRect(x + dx - 21, floor + dy, 42, 27); ctx.strokeRect(x + dx - 21, floor + dy, 42, 27);
+    }
+  }
+  if (logo) {
+    const logoWidth = width * 0.246, logoHeight = logoWidth * logo.height / logo.width;
+    ctx.drawImage(logo, x - width * 0.036 - logoWidth / 2, floor - height * 0.27 - logoHeight / 2, logoWidth, logoHeight);
+  }
+}
+
 function drawSpecialDrums(x, floor, s) {
-  const d = PLAYERS.ricky, scale = 167 / frameH(d.sheet, d.idle);
-  const accent = (s.beat & 1) === 0, bounce = s.pulse * 11;
-  const swing = Math.sin(s.t * 10.5 * SPECIAL_MOTION_RATE) * 10;
-  const bodyX = x - 15 + swing, bodyY = floor - 17 + bounce * 0.6;
-  const turn = swing * 0.011;
-  const cymbals = [-94, 87];
+  const scale = 160 / frameH('ricky', PLAYERS.ricky.idle);
+  const width = 304, height = width * 2 / 3;
+  const top = floor - height;
+  const lean = Math.sin(s.t * 7.5 * SPECIAL_MOTION_RATE);
+  const bodyX = x - 10 + lean * 5, bodyY = floor - 64 + s.pulse * 3;
+  const turn = lean * 0.034;
   const sticks = [-1, 1].map((side, i) => {
-    const phase = specialStrokePhase(s, i ? 0.18 : 0.7);
-    const crash = i === 1 ? accent : (s.beat & 3) === 3;
-    const tx = x + side * (crash ? 90 : 39);
-    const ty = floor - (crash ? 111 : 82);
-    // Levanta, cae y rebota. La muñeca gira más que el antebrazo al pegar.
-    const drive = phase < 0.24 ? (phase / 0.24) ** 2 : (1 - (phase - 0.24) / 0.76) ** 1.9;
-    const shaft = crash ? 48 : 43;
-    const contactAngle = 0.46, liftAngle = -0.96;
-    const tipAngle = lerp(liftAngle, contactAngle, drive);
-    const wrist = [tx - side * (shaft * Math.cos(contactAngle) + (1 - drive) * 13),
-      ty - shaft * Math.sin(contactAngle) - (1 - drive) * (crash ? 32 : 26)];
-    const axis = [side * Math.cos(tipAngle), Math.sin(tipAngle)];
-    const tip = [wrist[0] + axis[0] * shaft, wrist[1] + axis[1] * shaft];
-    return { side, hit: drive, crash, tx, ty, wrist, tip, axis };
+    const phase = specialStrokePhase(s, i ? 0.22 : 0.68);
+    const crash = i === 1 ? (s.beat & 1) === 0 : (s.beat & 3) === 3;
+    const tx = x + width * (crash ? (i ? 0.31 : -0.294) : (i ? 0.105 : -0.086));
+    const ty = top + height * (crash ? (i ? 0.224 : 0.12) : 0.245);
+    const drive = phase < 0.26 ? (phase / 0.26) ** 2 : (1 - (phase - 0.26) / 0.74) ** 2.2;
+    const shaft = crash ? 47 : 39, hitAngle = crash ? 0.29 : 0.69;
+    const tipAngle = lerp(-0.91, hitAngle, drive);
+    const wrist = [tx - side * (shaft * Math.cos(hitAngle) * 0.86 + (1 - drive) * 8),
+      ty - shaft * Math.sin(hitAngle) - (1 - drive) * 12];
+    const tip = drive > 0.96 ? [tx, ty] :
+      [wrist[0] + side * Math.cos(tipAngle) * shaft * 0.86, wrist[1] + Math.sin(tipAngle) * shaft];
+    return { side, drive, tx, ty, wrist, tip };
   });
-  shadow(x, floor, 113, 0.65);
+  shadow(x, floor, 129, 0.57);
   ctx.save(); ctx.translate(bodyX, bodyY); ctx.rotate(turn);
   drawSpecialBody('ricky', scale); ctx.restore();
-  for (const stick of sticks) {
-    const { side, wrist, axis } = stick;
-    const sx = side * 19, sy = -115;
+  drawSpecialKit(x, floor, width, height);
+  for (const { side, drive, wrist, tip } of sticks) {
+    const sx = side * 18, sy = -113;
     const shoulder = [bodyX + sx * Math.cos(turn) - sy * Math.sin(turn), bodyY + sx * Math.sin(turn) + sy * Math.cos(turn)];
-    drawSpecialLimb('ricky', side < 0 ? 'near' : 'far', shoulder, wrist, scale, -side, Math.atan2(axis[1], axis[0]) + side * 0.24);
+    // Desde el asiento, el hombro se mueve poco y el codo queda por debajo al levantar la muñeca.
+    const elbow = [lerp(shoulder[0], wrist[0], 0.42) + side * (12 + 5 * drive),
+      Math.max(shoulder[1] + 21, lerp(shoulder[1], wrist[1], 0.48) + 22 - drive * 6)];
+    drawSpecialArmPose(specialArmArt('ricky', side < 0 ? 'near' : 'far'), shoulder, elbow, wrist, scale,
+      Math.atan2(tip[1] - wrist[1], tip[0] - wrist[0]) + side * 0.20);
   }
-
-  ctx.save(); ctx.translate(x, floor);
-  ctx.strokeStyle = '#ccc'; ctx.lineWidth = 3;
-  for (const [i, cx] of cymbals.entries()) {
-    const cy = i === 0 ? -105 : -113;
-    const wobble = sticks[i].crash ? Math.sin((s.t - s.voiceAt) * 109) * s.pulse * 0.24 : 0.04;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, -1);
-    ctx.moveTo(cx - 16, 0); ctx.lineTo(cx, -16); ctx.lineTo(cx + 16, 0); ctx.stroke();
-    ctx.fillStyle = '#aeaeae'; ctx.beginPath(); ctx.ellipse(cx, cy, 33, 5, wobble, 0, Math.PI * 2);
-    ctx.fill(); ctx.strokeStyle = '#444'; ctx.stroke(); ctx.strokeStyle = '#ccc';
-  }
-  for (const [tx, ty, tw] of [[-61, -76, 43], [-19, -90, 49], [23, -86, 48], [68, -66, 46]]) {
-    ctx.fillStyle = '#3b3b3b'; ctx.fillRect(tx - tw / 2, ty, tw, 31);
-    ctx.strokeRect(tx - tw / 2, ty, tw, 31);
-    ctx.fillStyle = '#bebebe'; ctx.beginPath(); ctx.ellipse(tx, ty, tw / 2, 6, 0, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillStyle = '#101010'; ctx.strokeStyle = '#c5c5c5'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(3, -39, 39 + bounce * 0.21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  const logo = IMG.logo_rumor;
-  if (logo) ctx.drawImage(logo, -29, -48, 64, 64 * logo.height / logo.width);
-  ctx.restore();
-
   ctx.save(); ctx.lineCap = 'round';
-  for (const { side, hit, tx, ty, wrist, tip, axis } of sticks) {
-    ctx.strokeStyle = '#181818'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(wrist[0] - axis[0] * 6, wrist[1] - axis[1] * 6); ctx.lineTo(...tip); ctx.stroke();
-    ctx.strokeStyle = '#eee'; ctx.lineWidth = 2.7; ctx.stroke();
-    if (hit > 0.76) {
-      const length = 10 + hit * 11;
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.9;
-      ctx.beginPath();
-      ctx.moveTo(tx - 5, ty - 6); ctx.lineTo(tx - side * length, ty - length);
-      ctx.moveTo(tx + 5, ty - 6); ctx.lineTo(tx + side * length, ty - length - 4);
-      ctx.moveTo(tx, ty - 9); ctx.lineTo(tx, ty - length - 8); ctx.stroke();
+  for (const { side, drive, tx, ty, wrist, tip } of sticks) {
+    const angle = Math.atan2(tip[1] - wrist[1], tip[0] - wrist[0]);
+    ctx.strokeStyle = '#171717'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(wrist[0] - Math.cos(angle) * 5, wrist[1] - Math.sin(angle) * 5);
+    ctx.lineTo(...tip); ctx.stroke();
+    ctx.strokeStyle = '#dedede'; ctx.lineWidth = 2; ctx.stroke();
+    if (drive > 0.8) {
+      const length = 10 + drive * 9;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(tx - 4, ty - 3); ctx.lineTo(tx - side * length, ty - length);
+      ctx.moveTo(tx + 5, ty - 3); ctx.lineTo(tx + side * length, ty - length - 4);
+      ctx.moveTo(tx, ty - 7); ctx.lineTo(tx, ty - length - 7); ctx.stroke();
     }
   }
   ctx.restore();
@@ -2929,7 +2957,42 @@ function drawSpecialWaves(center, floor, s) {
   ctx.restore();
 }
 
-function drawSpecial() {
+function drawSpecialLightning(s, ox, lift) {
+  const age = s.t - s.hitAt;
+  if (age >= 0.33 || !s.bolts.length) return;
+  const strength = 1 - age / 0.33;
+  ctx.save(); ctx.lineJoin = 'bevel'; ctx.lineCap = 'round';
+  for (const [index, bolt] of s.bolts.entries()) {
+    const { x, y, side } = bolt;
+    const endX = x - ox, endY = y - lift;
+    if (endX < -VX - 30 || endX > W + VX + 30) continue;
+    const startX = W / 2 + side * 434, startY = 506 - lift * 0.78;
+    const dx = endX - startX, dy = endY - startY;
+    const distance = Math.hypot(dx, dy) || 1, nx = -dy / distance, ny = dx / distance;
+    const phase = Math.floor(age * 38);
+    ctx.beginPath(); ctx.moveTo(startX, startY);
+    for (let j = 1; j < 9; j++) {
+      const u = j / 9;
+      const noise = Math.sin(j * 5.7 + index * 1.8 + phase * 2.2);
+      const jitter = Math.sin(u * Math.PI) * noise * (12 + strength * 17);
+      ctx.lineTo(startX + dx * u + nx * jitter, startY + dy * u + ny * jitter);
+    }
+    ctx.lineTo(endX, endY);
+    ctx.globalAlpha = strength * 0.55; ctx.strokeStyle = '#a4a4a4'; ctx.lineWidth = 10; ctx.stroke();
+    ctx.globalAlpha = strength * 0.98; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.4; ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * 0.4 + index;
+      const vx = Math.cos(angle), vy = Math.sin(angle);
+      ctx.moveTo(endX + vx * 4, endY + vy * 4);
+      ctx.lineTo(endX + vx * (14 + strength * 9), endY + vy * (14 + strength * 9));
+    }
+    ctx.lineWidth = 2; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSpecial(ox = G.cam) {
   const s = G.special, fade = clamp(s.t * 7, 0, 1);
   const center = W / 2, lift = raise(), touch = Boolean(lift);
   const front = 647 - lift, back = front - 84 + lift * 0.23;
@@ -2945,6 +3008,7 @@ function drawSpecial() {
   drawSpecialGuitarist('rey', center + 278, front - 12, 205, s, 3.1);
   const voice = drawSpecialGuitarist('grillo', center, front + 5, 231, s, 0);
   drawSpecialMic(voice, front + 5, s);
+  drawSpecialLightning(s, ox, lift);
   const bannerY = touch ? 214 : 157, bannerH = touch ? 45 : 65;
   ctx.fillStyle = 'rgba(0,0,0,0.84)'; ctx.fillRect(-VX, bannerY, W + VX * 2, bannerH);
   ctx.fillStyle = '#eee'; ctx.fillRect(-VX, bannerY, W + VX * 2, 3);
@@ -3019,7 +3083,7 @@ function renderPlay() {
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-VX, H - R, W + VX * 2, R);
   }
   ultOverlay();
-  if (G.special) drawSpecial();
+  if (G.special) drawSpecial(ox);
   // viñeta
   const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)');
@@ -3334,9 +3398,17 @@ async function boot() {
     gameLoadingScreen.hidden = true;
     return;
   }
-  await Promise.all(Object.keys(ASSETS).map(n => new Promise((res, rej) => {
-    const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => rej(n); im.src = ASSETS[n];
-  })));
+  const specialArt = { specialKit: '/assets/game/bateria-especial.webp', specialMarshall: '/assets/game/marshall-especial.png' };
+  const loadImage = (name, source, optional = false) => new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => { IMG[name] = im; res(); };
+    im.onerror = () => { if (optional) res(); else rej(name); };
+    im.src = source;
+  });
+  await Promise.all([
+    ...Object.entries(ASSETS).map(([name, source]) => loadImage(name, source)),
+    ...Object.entries(specialArt).map(([name, source]) => loadImage(name, source, true)),
+  ]);
   for (const [fam, file] of Object.entries({ 'Creepster': 'Creepster-Regular', 'Russo One': 'RussoOne-Regular' })) {
     const url = window.FONTS && FONTS[file]; if (!url) continue;
     try { const ff = new FontFace(fam, `url(${url})`); await ff.load(); document.fonts.add(ff); } catch (e) { console.warn('fuente', fam, e); }
