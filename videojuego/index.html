@@ -219,7 +219,9 @@ window.VIDEOS = {
 'use strict';
 const W = 1280, H = 720;
 const cv = document.getElementById('game');
-const ctx = cv.getContext('2d');
+// Usar memoria del sistema para que el fondo y los sprites no dependan de texturas de la GPU.
+const ctx = cv.getContext('2d', { alpha: false, willReadFrequently: true });
+let graphicsLost = false;
 // Pantallas más anchas que 16:9 (celulares): la escena se ensancha VX unidades a cada lado en vez de
 // dejar franjas negras. El juego sigue dibujando en 0..W y se ve un poco más de mundo a los costados.
 let VX = 0;
@@ -1884,8 +1886,11 @@ function newGame() {
   playIntro();
 }
 function playIntro() {
-  const v = VIDEOS_EL.intro_ejecutivos;
-  if (!v) { finishIntro(); return; }
+  const source = window.VIDEOS?.intro_ejecutivos;
+  if (!source) { finishIntro(); return; }
+  const v = document.createElement('video');
+  v.playsInline = true;
+  v.src = source;
   G.vid = v;
   setState('video');
   // Mantiene el tramo de Normalidad que sonaba en esta escena.
@@ -1904,9 +1909,13 @@ function playIntro() {
 }
 function finishIntro() {
   if (G.vid) {
-    G.vid.onended = null;
-    G.vid.pause();
+    const video = G.vid;
     G.vid = null;
+    video.onended = null;
+    video.pause();
+    // Libera los fotogramas decodificados antes de entrar a la pelea.
+    video.removeAttribute('src');
+    video.load();
   }
   startStage(0);
   setState('card');
@@ -2031,9 +2040,9 @@ const Flag = {
   init() {
     const [x, y, w, h] = this.r, f = IMG.fondo;
     this.bg = document.createElement('canvas'); this.bg.width = f.width; this.bg.height = f.height;
-    const b = this.bg.getContext('2d'); b.drawImage(f, 0, 0);
+    const b = this.bg.getContext('2d', { willReadFrequently: true }); b.drawImage(f, 0, 0);
     this.img = document.createElement('canvas'); this.img.width = w; this.img.height = h;
-    this.img.getContext('2d').drawImage(f, x, y, w, h, 0, 0, w, h);
+    this.img.getContext('2d', { willReadFrequently: true }).drawImage(f, x, y, w, h, 0, 0, w, h);
     b.fillStyle = '#000'; b.fillRect(x, y, w, h);                  // detrás de la bandera solo hay cielo negro
   },
   draw(ox) {
@@ -3418,11 +3427,16 @@ cv.addEventListener('pointerdown', e => {
 // ---------------------------------------------------------------------
 // BUCLE Y CARGA
 // ---------------------------------------------------------------------
-const VIDEOS_EL = {};
 const gameLoadingScreen = document.querySelector('#game-loading');
 let last = performance.now();
+cv.addEventListener('contextlost', () => { graphicsLost = true; });
+cv.addEventListener('contextrestored', () => {
+  graphicsLost = false;
+  last = performance.now();
+});
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (graphicsLost) { requestAnimationFrame(loop); return; }
   if (window.pollGamepad) pollGamepad();
   if (G.state !== 'loading') update(dt);
   Music.update(dt);
@@ -3459,10 +3473,6 @@ async function boot() {
     specialArmArt(id, 'near'); specialArmArt(id, 'far');
   }
   for (const id of Object.keys(SPECIAL_STRINGS)) specialInstrumentArt(id);
-  for (const [id, url] of Object.entries(window.VIDEOS || {})) {
-    const v = document.createElement('video'); v.src = url; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
-    VIDEOS_EL[id] = v;
-  }
   Music.init();
   Fire.init();
   Flag.init();
